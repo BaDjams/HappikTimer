@@ -4,7 +4,8 @@ const Happy=(()=>{
   const btn=(label,action,style='')=>'<button class="'+style+'" data-do="'+action+'">'+label+'</button>';
   const back=btn('Accueil','home','link');
   const key='happy.games.v1';
-  let summary={},shownAt;
+  let summary={},shownAt,limit=0;
+  const progress=n=>quiz()?'Question '+n+(limit?' / '+limit:''):'Manche '+n;
   let data,game,players,pack='all',bag=[],current,round,turn,room,poll,busy=false,generation=0;
   let custom=JSON.parse(localStorage.getItem(key)||'[]');
   function page(html,footer=back){
@@ -25,7 +26,9 @@ const Happy=(()=>{
   const nameField='<label>Ton pseudo<input id="nickname-party" maxlength="22" autocomplete="off"></label>';
   const val=id=>document.getElementById(id).value.trim();
   function setup(){
-    page(heading()+(quiz()? '<label>Thème du quiz<select id="pack"><option value="all">Culture générale</option><option value="video">Trouve le jeu · roue des indices</option></select></label><small>Une bonne réponse vaut un point.</small>' :
+    page(heading()+(quiz()? '<label>Thème du quiz<select id="pack"><option value="mix">Mix &amp; Match · tous les thèmes</option>'+
+      E.themes.map(t=>'<option value="'+t.id+'">'+esc(t.label)+'</option>').join('')+
+      '</select></label><label>Durée de la partie<select id="length"><option value="10">10 questions</option><option value="0">Partie libre</option></select></label><small>Une bonne réponse vaut un point.</small>'  :
       '<small>À deux, mesurez votre complicité. Dès trois votes, la majorité marque un point Mouton, la minorité un point Bizarre. Égalité sans point. Deux classements au bilan.</small><label>Type de dilemme<select id="pack"><option value="all">Tous les modèles</option>'+
       data.decks.concat(custom).map((d,i)=>'<option value="'+i+'">'+esc(d.title)+'</option>').join('')+'</select></label>')+
       '<label>Sur cet appareil, un prénom par ligne<textarea rows="3" id="names" placeholder="Camille&#10;Alex"></textarea></label>'+
@@ -33,15 +36,8 @@ const Happy=(()=>{
   }
   function nextCard(){
     if(quiz()){
-      const video=pack==='video';
-      if(!bag.length)bag=E.shuffle(video?data.videoGames:data.quiz);
-      const card=E.quiz(bag.pop());
-      if(video){
-        card.title='De quel jeu vidéo s’agit-il ?';
-        card.values=[card.question];
-        card.question=card.title+' — '+card.question;
-      }
-      return card;
+      if(!bag.length)bag=E.series(data,pack,limit);
+      return bag.at(-1);
     }
     const list=data.decks.concat(custom);
     if(!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
@@ -54,13 +50,14 @@ const Happy=(()=>{
   function ready(){
     const list=data.decks.concat(custom);
     if(!quiz()&&!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
-    const d=quiz()?null:bag.at(-1), video=quiz()&&pack==='video', n=video?1:d?.wheels.length||0;
-    page(heading()+'<small>Manche '+(round+1)+'</small>'+(video?'<h2>De quel jeu vidéo s’agit-il ?</h2>'+wheels(1):d?'<h2>'+esc(d.title)+'</h2>'+wheels(n):'')+
+    const upcoming=quiz()?nextCard():null;
+    const d=quiz()?null:bag.at(-1), video=upcoming?.values.length, n=video?1:d?.wheels.length||0;
+    page(heading()+'<small>'+progress(round+1)+'</small>'+(upcoming?'<h2>'+esc(upcoming.topic)+'</h2>'+(video?wheels(1):''):d?'<h2>'+esc(d.title)+'</h2>'+wheels(n):'')+
       btn(video?'Tourner la roue':n?'Lancer les roues':'Afficher la question','play','main'),quit);
   }
   const quit=btn('Quitter la partie','leave','link');
   function vote(){
-    page('<small>Manche '+round+' · '+(room?'Vote secret':esc(players[turn].name))+'</small><h2>'+esc(current.question)+'</h2>'+
+    page('<small>'+progress(round)+(quiz()?' · '+esc(current.topic):'')+' · '+(room?'Vote secret':esc(players[turn].name))+'</small><h2>'+esc(current.question)+'</h2>'+
       current.options.map((o,i)=>btn(esc(o),'v'+i,'choice '+(i%2?'pink':''))).join(''),quit);
     shownAt=performance.now();
   }
@@ -97,13 +94,15 @@ const Happy=(()=>{
           (max?ordered.map(p=>'<small>'+(p[field]===max?'★ ':'')+esc(p.name)+' · '+(p[field]||0)+'</small>').join(''):'Aucun point')+'</div>';
       }
     }else body='Partie solo terminée';
-    page('<h2>Bilan · '+round+' manche(s)</h2>'+body+highlights(room?room.summary:summary),btn('Accueil','leave','link'));
+    const last=quiz()&&limit===round?'<article class="highlight"><small>Dernière question</small>'+esc(current.question)+'<strong>Bonne réponse · '+esc(current.options[current.answer])+'</strong></article>':'';
+    page('<h2>Bilan · '+round+(quiz()?' questions':' manche(s)')+'</h2>'+body+last+highlights(room?room.summary:summary),btn('Accueil','leave','link'));
   }
   function result(){
     if(!room)E.review(summary,round,current,players);
+    if(quiz()&&round===limit)return finish();
     const counts=quiz()?null:(room?room.counts:E.award(players));
     const total=counts?counts[0]+counts[1]:players.filter(p=>p.vote!=null).length;
-    page('<small>Manche '+round+' · '+total+' vote(s)</small><h2>'+esc(current.question)+'</h2>'+
+    page('<small>'+progress(round)+' · '+total+' vote(s)</small><h2>'+esc(current.question)+'</h2>'+
       current.options.map((o,i)=>{
         const group=players.filter(p=>p.vote===i);
         return '<div class="choice '+(i%2?'pink':'')+'"><strong>'+esc(o)+'</strong><small>'+
@@ -126,12 +125,12 @@ const Happy=(()=>{
     const same=room?.round===r.round&&room?.phase===r.phase;
     if(same&&JSON.stringify(room)===JSON.stringify(r)){error(Error(''));return}
     const wasVoted=room?.voted;
-    room=r;round=r.round;players=r.players;game=r.game;current=r.card;
+    room=r;limit=r.limit;round=r.round;players=r.players;game=r.game;current=r.card;
     if(!poll)poll=setInterval(async()=>{
       if(busy||!room)return;
       busy=true;try{await sync('read')}catch(e){error(e)}finally{busy=false}
     },1500);
-    if(r.phase==='finished')finish();
+    if(r.phase==='finished'){clearInterval(poll);poll=null;finish();}
     else if(r.phase==='lobby'){
       page(heading()+'<small>Code du salon</small><strong class="code">'+r.code+'</strong><small>Sur le même Wi-Fi, ouvrez ce lien</small><input readonly value="'+esc(location.origin+location.pathname+'#'+r.code)+'" onclick="this.select()">'+
         players.map(p=>esc(p.name)).join(' · ')+(r.host?btn('Commencer','start','main'):'En attente du lancement…'),quit);
@@ -215,7 +214,9 @@ const Happy=(()=>{
     if(a==='quiz'||a==='dilemma'){game=a;return setup()}
     if(a==='local'||a==='create'){
       bag=[];round=0;summary={};pack=val('pack');
-      if(a==='create')return sync('create',{game,name:val('nickname-party')});
+      limit=quiz()&&val('length')==='10'?10:0;
+      if(quiz())bag=E.series(data,pack,limit);
+      if(a==='create')return sync('create',{game,limit,name:val('nickname-party')});
       const names=val('names').split('\n').map(s=>s.trim().slice(0,22)).filter(Boolean);
       if(!names.length)names.push('Solo');
       if(new Set(names).size!==names.length)throw Error('Choisis des prénoms différents.');
@@ -226,7 +227,12 @@ const Happy=(()=>{
     if(a==='next')return ready();
     if(a==='play'){
       const card=nextCard();
-      if(room)return sync('play',{card});
+      if(room){
+        await sync('play',{card});
+        if(quiz())bag.pop();
+        return;
+      }
+      if(quiz())bag.pop();
       current=card;turn=0;round++;return animate();
     }
     if(a==='pass')return quiz()&&current.values.length?animate():vote();

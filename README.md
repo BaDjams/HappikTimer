@@ -1,6 +1,10 @@
 # Happy Games
 
-L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (16 questions, un point par bonne réponse) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties continuent sans quota jusqu’au bilan. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
+L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (36 questions, un point par bonne réponse) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
+
+### Choisir une série de quiz
+
+Choisir un thème ou Mix & Match, puis 10 questions ou Partie libre. Mix & Match répartit les tirages entre tous les thèmes disponibles puis mélange leur ordre. Avec les deux thèmes actuels, cela donne cinq questions de culture générale et cinq indices de jeux vidéo. Les séries de dix sont sans doublon et se terminent automatiquement avec la correction de la dernière question. En partie libre, le paquet est remélangé une fois épuisé. Pour déclarer un thème, ajouter sa liste dans party.json et sa description à themes dans engine.js. Le champ prompt active la roue des indices.
 
 ### Jouer entre amis
 

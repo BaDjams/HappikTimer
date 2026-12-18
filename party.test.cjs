@@ -49,16 +49,24 @@ test('Salon à trois clients, secrets et bilan',async t=>{
   const end=await send('finish',{},a);
   assert.equal(end.summary.slow.score,2000);assert.equal(end.summary.split.ties,2);assert.equal(end.summary.agreement.round,1);
   assert.equal(end.players[0].odd,2);assert.equal(end.players[2].sheep,2);
-  const host=await send("create",{game:"quiz",name:"A"});
+  const host=await send("create",{game:"quiz",name:"A",limit:10});
   const guest=await send("join",{code:host.code,name:"B"});
   await send("start",{},host);
-  const q=E.quiz(pack.videoGames[0]);q.values=[q.question];
-  const first=await send("play",{round:0,card:q},host);
-  const second=await send("read",{},guest);
-  assert.deepEqual(first.card,second.card);assert.equal(second.card.answer,undefined);
-  await send("vote",{round:1,index:q.answer,ms:2400},guest);
-  const result=await send("vote",{round:1,index:q.answer,ms:1200},host);
-  assert.equal(result.card.answer,q.answer);assert.equal(result.players[1].score,1);
+  const series=E.series(pack,'mix');
+  for(const [index,card] of series.entries()){
+    const round=index+1;
+    const first=await send("play",{round:index,card},host);
+    const second=await send("read",{},guest);
+    assert.deepEqual(first.card,second.card);assert.equal(second.card.answer,undefined);
+    assert.equal(second.limit,10);
+    await send("vote",{round,index:card.answer,ms:2400},guest);
+    const result=await send("vote",{round,index:card.answer,ms:1200},host);
+    assert.equal(result.card.answer,card.answer);assert.equal(result.players[1].score,round);
+    assert.equal(result.phase,round===10?'finished':'result');
+  }
+  const done=await send('read',{},guest);
+  assert.equal(done.phase,'finished');assert.equal(done.summary.slow.ties,10);
+  assert((await send('play',{round:10,card:series[0]},host)).error);
 });
 test('Temps forts : unanimité, partage à deux ou quatre, durées et abstentions',()=>{
   const summary={};
@@ -116,4 +124,36 @@ test('Trouve le jeu : roue, vingt indices sans répétition, réponse et reprise
     await tap('next');
   }
   assert.equal(seen.size,20);
+});
+
+test('Séries thématiques et mixtes sans doublons',()=>{
+  for(const [mode,count] of [['general',0],['video',10],['mix',5]]){
+    const cards=E.series(pack,mode);
+    assert.equal(cards.length,10);
+    assert.equal(new Set(cards.map(c=>c.question)).size,10);
+    assert.equal(cards.filter(c=>c.values.length).length,count);
+  }
+});
+test('Mix local : bilan automatique à la dixième réponse',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  let click;
+  const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+  const ctx=vm.createContext({clearInterval,PartyEngine:E,showScreen(){},location:{hash:''},localStorage:{getItem:()=>null},
+    performance,matchMedia:()=>({matches:true}),fetch:async()=>({json:()=>structuredClone(pack)}),
+    document:{querySelector:()=>root,getElementById:id=>({value:id==='names'?'Alice':id==='length'?'10':'mix'})}});
+  vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+  const tap=action=>click({target:{closest:()=>({dataset:{do:action}})}});
+  await tap('quiz');await tap('local');
+
+  let wheels=0;
+  for(let n=1;n<=10;n++){
+    assert(root.innerHTML.includes('Question '+n+' / 10'));
+    if(root.innerHTML.includes('Tourner la roue'))wheels++;
+    await tap('play');await tap('v0');
+    if(n<10)await tap('next');
+  }
+  assert.equal(wheels,5);
+  assert.match(root.innerHTML,/Bilan · 10 questions/);
+  assert.match(root.innerHTML,/Bonne réponse/);
+  assert(!root.innerHTML.includes('Manche suivante'));
 });

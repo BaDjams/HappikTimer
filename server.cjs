@@ -5,12 +5,12 @@ const {award,review}=require('./www/engine.js');
 const rooms=new Map();
 const fail=message=>{throw Error(message)};
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function act({action,code,token,name,card,index,round,game,ms}){
+function act({action,code,token,name,card,index,round,game,ms,limit}){
   name=typeof name==='string'?name.trim().slice(0,22):'';
   if(action==='create'){
     if(!name||!['quiz','dilemma'].includes(game)||rooms.size>=200) fail('Création impossible');
     do {code=Array.from({length:6},()=>alphabet[randomInt(alphabet.length)]).join('')} while(rooms.has(code));
-    rooms.set(code,{game,players:[],summary:{},round:0,phase:'lobby'});
+    rooms.set(code,{game,limit:game==="quiz"&&limit===10?10:0,players:[],summary:{},round:0,phase:'lobby'});
     action='join';
   }
   const r=rooms.get(code);
@@ -48,6 +48,7 @@ function act({action,code,token,name,card,index,round,game,ms}){
     r.phase='result';
     if(r.game==='quiz') r.players.forEach(p=>p.score+=Number(p.vote===r.card.answer));
     else r.counts=award(r.players);
+    if(r.round===r.limit)r.phase='finished';
   }
   if(action==='finish'&&host&&r.phase==='result')r.phase='finished';
   if(action==='leave'){
@@ -56,8 +57,8 @@ function act({action,code,token,name,card,index,round,game,ms}){
     return {};
   }
   r.time=Date.now();
-  const result=r.phase==='result';
-  return {code,token,host,summary:r.phase==='finished'?r.summary:undefined,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
+  const result=r.phase==='result'||r.phase==='finished';
+  return {code,token,host,limit:r.limit,summary:r.phase==='finished'?r.summary:undefined,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
     card:r.card&&{...r.card,answer:result?r.card.answer:undefined},
     players:r.players.map(p=>({name:p.name,score:p.score,voted:p.vote!=null,vote:result&&r.game==='quiz'?p.vote:undefined,
       ...(r.phase==='finished'?{sheep:p.sheep,odd:p.odd,played:p.played,agree:p.agree}:{})}))};

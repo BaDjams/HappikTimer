@@ -76,6 +76,35 @@ const PartyEngine = (() => {
     if((n>=2||players.length===1)&&votes.every(p=>Number.isFinite(p.ms)&&p.ms>=0))
       record('slow',votes.reduce((sum,p)=>sum+p.ms,0)/n);
   }
-  return {shuffle,roll,quiz,validate,award,review};
+  const themes=[
+    {id:'general',label:'Culture générale',source:'quiz'},
+    {id:'video',label:'Trouve le jeu',source:'videoGames',prompt:'De quel jeu vidéo s’agit-il ?'}
+  ];
+  function series(data,mode,limit=10){
+    const groups=themes.filter(t=>mode==='mix'||t.id===mode).map(theme=>
+      shuffle(data[theme.source]).map(row=>({theme,row})));
+    const unique=new Set(),cards=[];
+    // Randomize each pass so smaller packs are represented too.
+    while(groups.some(g=>g.length)){
+      for(const group of shuffle(groups)){
+        if(!group.length)continue;
+        const {theme,row}=group.pop();
+        if(unique.has(row[0]))continue;
+        unique.add(row[0]);
+        const card=quiz(row);
+        card.topic=theme.label;
+        if(theme.prompt){
+          card.title=theme.prompt;
+          card.values=[card.question];
+          card.question=theme.prompt+' — '+card.question;
+        }
+        cards.push(card);
+        if(limit&&cards.length===limit)return shuffle(cards);
+      }
+    }
+    if(!cards.length||cards.length<limit)throw Error('Pas assez de questions distinctes pour cette série.');
+    return shuffle(cards);
+  }
+  return {shuffle,roll,quiz,validate,award,review,themes,series};
 })();
 if(typeof module!=='undefined') module.exports=PartyEngine;
