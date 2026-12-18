@@ -105,6 +105,12 @@ const PartyEngine = (() => {
     if(!cards.length||cards.length<limit)throw Error('Pas assez de questions distinctes pour cette série.');
     return shuffle(cards);
   }
-  return {shuffle,roll,quiz,validate,award,review,themes,series};
+  const durations=[10000,15000,20000,30000];
+  function points(answer,index,ms,duration){
+    if(index!==answer)return 0;
+    if(!duration)return 1;
+    return Number.isSafeInteger(ms)&&ms>=0?Math.max(0,duration-ms):0;
+  }
+  return {points,durations,shuffle,roll,quiz,validate,award,review,themes,series};
 })();
 if(typeof module!=='undefined') module.exports=PartyEngine;

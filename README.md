@@ -1,6 +1,6 @@
 # Happy Games
 
-L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (36 questions, un point par bonne réponse) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
+L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (36 questions, deux barèmes) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
 
 ### Choisir une série de quiz
 
@@ -97,3 +97,7 @@ Le bilan reprend la question et les choix tirés, avec leurs effectifs. L’acco
 ### Trouve le jeu
 
 Dans Happy Quiz, choisir « Trouve le jeu · roue des indices ». Une roue tire un indice parmi 20 sans répétition avant épuisement du paquet. Les indices sont des descriptions et réécritures libres, pas des transcriptions officielles. Chaque entrée de videoGames dans www/packs/party.json contient l’indice, le bon titre puis trois autres titres. L’hôte mélange les choix une seule fois pour tout le salon.
+
+### Barème du quiz
+
+Classique (un point par bonne réponse) ou Contre-la-montre (10, 15, 20 ou 30 secondes par question). Une réponse correcte rapporte les millisecondes restantes, une erreur ou une expiration rapporte zéro. Chaque navigateur mesure le temps depuis l’affichage des propositions, hors tirage et passage de main. Le serveur calcule les points à partir de cette durée déclarée par l’appareil, pour un usage entre amis sur réseau de confiance. Garder les onglets actifs. Si un joueur se déconnecte ou que son navigateur est suspendu, l’hôte peut clore le vote après sa propre réponse.

@@ -4,11 +4,12 @@ const Happy=(()=>{
   const btn=(label,action,style='')=>'<button class="'+style+'" data-do="'+action+'">'+label+'</button>';
   const back=btn('Accueil','home','link');
   const key='happy.games.v1';
-  let summary={},shownAt,limit=0;
+  let summary={},shownAt,limit=0,duration=0,ticker=null,reading=false;
   const progress=n=>quiz()?'Question '+n+(limit?' / '+limit:''):'Manche '+n;
   let data,game,players,pack='all',bag=[],current,round,turn,room,poll,busy=false,generation=0;
   let custom=JSON.parse(localStorage.getItem(key)||'[]');
   function page(html,footer=back){
+    clearInterval(ticker);ticker=null;
     root.innerHTML=html+'<p class="error" role="alert"></p>'+footer;
     root.parentElement.scrollTop=0;
   }
@@ -28,7 +29,9 @@ const Happy=(()=>{
   function setup(){
     page(heading()+(quiz()? '<label>Thème du quiz<select id="pack"><option value="mix">Mix &amp; Match · tous les thèmes</option>'+
       E.themes.map(t=>'<option value="'+t.id+'">'+esc(t.label)+'</option>').join('')+
-      '</select></label><label>Durée de la partie<select id="length"><option value="10">10 questions</option><option value="0">Partie libre</option></select></label><small>Une bonne réponse vaut un point.</small>'  :
+      '</select></label><label>Durée de la partie<select id="length"><option value="10">10 questions</option><option value="0">Partie libre</option></select></label><label>Barème<select id="duration"><option value="0">Classique · 1 point par bonne réponse</option>'+
+      E.durations.map(ms=>'<option value="'+ms+'">Contre-la-montre · '+ms/1000+' s</option>').join('')+
+      '</select></label><small>Contre-la-montre · une bonne réponse rapporte les millisecondes restantes. Erreur ou délai dépassé = 0.</small>'  :
       '<small>À deux, mesurez votre complicité. Dès trois votes, la majorité marque un point Mouton, la minorité un point Bizarre. Égalité sans point. Deux classements au bilan.</small><label>Type de dilemme<select id="pack"><option value="all">Tous les modèles</option>'+
       data.decks.concat(custom).map((d,i)=>'<option value="'+i+'">'+esc(d.title)+'</option>').join('')+'</select></label>')+
       '<label>Sur cet appareil, un prénom par ligne<textarea rows="3" id="names" placeholder="Camille&#10;Alex"></textarea></label>'+
@@ -58,8 +61,23 @@ const Happy=(()=>{
   const quit=btn('Quitter la partie','leave','link');
   function vote(){
     page('<small>'+progress(round)+(quiz()?' · '+esc(current.topic):'')+' · '+(room?'Vote secret':esc(players[turn].name))+'</small><h2>'+esc(current.question)+'</h2>'+
+      (duration?'<div class="countdown"><output></output><progress max="'+duration+'" value="'+duration+'"></progress></div>':'')+
       current.options.map((o,i)=>btn(esc(o),'v'+i,'choice '+(i%2?'pink':''))).join(''),quit);
     shownAt=performance.now();
+    if(duration){
+      const label=root.querySelector('output'),bar=root.querySelector('progress');
+      function tick(){
+        const left=Math.max(0,duration-Math.round(performance.now()-shownAt));
+        label.textContent=(left/1000).toFixed(3).replace('.',',')+' s';
+        bar.value=left;
+        if(!left&&!busy){
+          clearInterval(ticker);ticker=null;
+          dispatch('timeout');
+        }
+      }
+      ticker=setInterval(tick,32);
+      tick();
+    }
   }
   function highlights(records){
     const categories=[
@@ -80,9 +98,13 @@ const Happy=(()=>{
         (card.ties>1?'<small>'+card.ties+' manches ex æquo · première affichée</small>':'')+'</article>';
     }).join('');
   }
+  function ranking(){
+    return players.slice().sort((a,b)=>b.score-a.score).map(p=>esc(p.name)+' · '+p.score+' pt'+
+      (duration?' <small>'+(p.vote===-1?'Temps écoulé · ':'')+'+'+(p.gain||0)+' pt sur cette question</small>':'')).join('<br>');
+  }
   function finish(){
     let body='';
-    if(quiz()) body=players.slice().sort((a,b)=>b.score-a.score).map(p=>esc(p.name)+' · '+p.score+' pt').join('<br>');
+    if(quiz()) body=ranking();
     else if(players.length===2){
       const {played=0,agree=0}=players[0];
       body=played?'<h1>'+Math.round(100*agree/played)+' %</h1> de complicité · '+agree+' accords sur '+played:'Aucun vote commun';
@@ -101,14 +123,14 @@ const Happy=(()=>{
     if(!room)E.review(summary,round,current,players);
     if(quiz()&&round===limit)return finish();
     const counts=quiz()?null:(room?room.counts:E.award(players));
-    const total=counts?counts[0]+counts[1]:players.filter(p=>p.vote!=null).length;
+    const total=counts?counts[0]+counts[1]:players.filter(p=>p.vote>=0&&p.vote!=null).length;
     page('<small>'+progress(round)+' · '+total+' vote(s)</small><h2>'+esc(current.question)+'</h2>'+
       current.options.map((o,i)=>{
         const group=players.filter(p=>p.vote===i);
         return '<div class="choice '+(i%2?'pink':'')+'"><strong>'+esc(o)+'</strong><small>'+
           (quiz()?(i===current.answer?'Bonne réponse · ':'')+group.map(p=>esc(p.name)).join(', '):
           (total?Math.round(counts[i]*100/total)+' % · ':'')+counts[i]+' vote(s)')+'</small></div>';
-      }).join('')+(quiz()?players.slice().sort((a,b)=>b.score-a.score).map(p=>esc(p.name)+' · '+p.score+' pt').join('<br>'):'')+
+      }).join('')+(quiz()?ranking():'')+
       (counts&&players.length>2?(total<3?'Moins de trois votes · aucun point':counts[0]===counts[1]?'Égalité · aucun point':'Majorité +1 Mouton · minorité +1 Bizarre'):'')+
       (!room||room.host?btn('Manche suivante','next','main')+btn('Terminer et voir le bilan','finish'):'En attente de la prochaine manche…'),quit);
   }
@@ -120,15 +142,15 @@ const Happy=(()=>{
     const r=await res.json();if(r.error) throw Error(r.error);return r;
   }
   async function sync(action,extra){
-    const g=generation,r=await api(action,extra);
-    if(g!==generation)return;
+    const g=generation,previous=room,r=await api(action,extra);
+    if(g!==generation||(action==='read'&&(busy||room!==previous)))return;
     const same=room?.round===r.round&&room?.phase===r.phase;
     if(same&&JSON.stringify(room)===JSON.stringify(r)){error(Error(''));return}
     const wasVoted=room?.voted;
-    room=r;limit=r.limit;round=r.round;players=r.players;game=r.game;current=r.card;
+    room=r;duration=r.duration;limit=r.limit;round=r.round;players=r.players;game=r.game;current=r.card;
     if(!poll)poll=setInterval(async()=>{
-      if(busy||!room)return;
-      busy=true;try{await sync('read')}catch(e){error(e)}finally{busy=false}
+      if(busy||reading||!room)return;
+      reading=true;try{await sync('read')}catch(e){error(e)}finally{reading=false}
     },1500);
     if(r.phase==='finished'){clearInterval(poll);poll=null;finish();}
     else if(r.phase==='lobby'){
@@ -140,7 +162,10 @@ const Happy=(()=>{
     else if(r.voted){
       page('<h2>Vote enregistré</h2>'+players.filter(p=>p.voted).length+' / '+players.length+' votes'+
         (r.host?btn('Clore le vote maintenant','reveal'):'En attente des autres joueurs…'),quit);
-    }else if(!same||wasVoted) await animate();
+    }else if(!same||wasVoted){
+      if(action==='read')busy=true;
+      try{await animate()}finally{if(action==='read')busy=false}
+    }
   }
   async function animate(){
     if(current.values.length){
@@ -214,9 +239,10 @@ const Happy=(()=>{
     if(a==='quiz'||a==='dilemma'){game=a;return setup()}
     if(a==='local'||a==='create'){
       bag=[];round=0;summary={};pack=val('pack');
+      duration=quiz()&&E.durations.includes(+val('duration'))?+val('duration'):0;
       limit=quiz()&&val('length')==='10'?10:0;
       if(quiz())bag=E.series(data,pack,limit);
-      if(a==='create')return sync('create',{game,limit,name:val('nickname-party')});
+      if(a==='create')return sync('create',{game,limit,duration,name:val('nickname-party')});
       const names=val('names').split('\n').map(s=>s.trim().slice(0,22)).filter(Boolean);
       if(!names.length)names.push('Solo');
       if(new Set(names).size!==names.length)throw Error('Choisis des prénoms différents.');
@@ -236,22 +262,26 @@ const Happy=(()=>{
       current=card;turn=0;round++;return animate();
     }
     if(a==='pass')return quiz()&&current.values.length?animate():vote();
-    if(/^v\d$/.test(a)){
-      const index=+a[1];
+    if(a==='timeout'||/^v\d$/.test(a)){
       const ms=Math.round(performance.now()-shownAt);
+      const index=a==='timeout'||(duration&&ms>=duration)?-1:+a[1];
       if(room)return sync('vote',{index,ms});
       players[turn].ms=ms;
       players[turn].vote=index;
-      if(quiz()&&index===current.answer)players[turn].score++;
+      if(quiz()){
+        const gain=E.points(current.answer,index,ms,duration);
+        players[turn].gain=gain;
+        players[turn].score+=gain;
+      }
       if(++turn===players.length)return result();
       page('<h2>Passe l’appareil à '+esc(players[turn].name)+'</h2>'+btn('À moi de jouer','pass','main'),quit);
     }
   }
-  root.addEventListener('click',async e=>{
-    const a=e.target.closest('button')?.dataset.do;
+  async function dispatch(a){
     if(!a||busy)return;
     busy=true;try{await handle(a)}catch(err){error(err)}finally{busy=false}
-  });
+  }
+  root.addEventListener('click',e=>dispatch(e.target.closest('button')?.dataset.do));
   home();
   if(/^#[A-Z2-9]{6}$/.test(location.hash))handle('join');
   return {home};

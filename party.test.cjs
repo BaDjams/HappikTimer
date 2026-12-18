@@ -64,6 +64,16 @@ test('Salon à trois clients, secrets et bilan',async t=>{
     assert.equal(result.card.answer,card.answer);assert.equal(result.players[1].score,round);
     assert.equal(result.phase,round===10?'finished':'result');
   }
+  const timed=await send('create',{name:'A',game:'quiz',duration:15000});
+  const other=await send('join',{code:timed.code,name:'B'});
+  await send('start',{},timed);
+  const question=series[0];
+  await send('play',{round:0,card:question},timed);
+  assert.equal((await send('read',{},other)).duration,15000);
+  await send('vote',{round:1,index:question.answer,ms:3456},timed);
+  const timedResult=await send('vote',{round:1,index:question.answer,ms:15000},other);
+  assert.deepEqual(timedResult.players.map(p=>p.score),[11544,0]);
+  assert.equal(timedResult.players[1].vote,-1);
   const done=await send('read',{},guest);
   assert.equal(done.phase,'finished');assert.equal(done.summary.slow.ties,10);
   assert((await send('play',{round:10,card:series[0]},host)).error);
@@ -156,4 +166,33 @@ test('Mix local : bilan automatique à la dixième réponse',async()=>{
   assert.match(root.innerHTML,/Bilan · 10 questions/);
   assert.match(root.innerHTML,/Bonne réponse/);
   assert(!root.innerHTML.includes('Manche suivante'));
+});
+test('Points au millième et borne de fin',()=>{
+  for(const d of E.durations){
+    assert.equal(E.points(1,1,d-1,d),1);
+    assert.equal(E.points(1,1,d,d),0);
+    assert.equal(E.points(1,1,d+1,d),0);
+    assert.equal(E.points(1,2,1,d),0);
+    assert.equal(E.points(1,1,-1,d),0);
+    assert.equal(E.points(1,1,3456,d),d-3456);
+  }
+});
+test('Chrono local : points puis expiration sans clic',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  let click,clock=0,tick;
+  const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+  const ctx=vm.createContext({clearInterval(){},setInterval(fn){tick=fn;return 1},
+    PartyEngine:E,showScreen(){},location:{hash:''},localStorage:{getItem:()=>null},
+    performance:{now:()=>clock},fetch:async()=>({json:()=>structuredClone(pack)}),
+    document:{querySelector:()=>root,getElementById:id=>({value:({names:'Alice',pack:'general',duration:'15000',length:'10'})[id]})}});
+  vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+  const tap=action=>click({target:{closest:()=>({dataset:{do:action}})}});
+  await tap('quiz');await tap('local');await tap('play');
+  const q=pack.quiz.find(([question])=>root.innerHTML.includes(question));
+  const options=Array.from(root.innerHTML.matchAll(/data-do="v[0-3]">([^<]+)/g),m=>m[1]);
+  clock=3456;await tap('v'+options.indexOf(q[1]));
+  assert.match(root.innerHTML,/Alice · 11544 pt/);
+  await tap('next');await tap('play');clock+=15000;tick();
+  assert.match(root.innerHTML,/Temps écoulé/);
+  assert.match(root.innerHTML,/Alice · 11544 pt/);
 });
