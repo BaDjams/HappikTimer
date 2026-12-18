@@ -78,10 +78,15 @@ const PartyEngine = (() => {
   }
   const themes=[
     {id:'general',label:'Culture générale',source:'quiz'},
-    {id:'video',label:'Trouve le jeu',source:'videoGames',prompt:'De quel jeu vidéo s’agit-il ?'}
+    {id:'video',family:'find',label:'Trouve le jeu',source:'videoGames',prompt:'De quel jeu vidéo s’agit-il ?'},
+    {id:'film',family:'find',label:'Trouve le film',source:'films',prompt:'Quel film évoque cette réplique reformulée ?'},
+    {id:'person',family:'find',label:'Trouve le personnage',source:'people',prompt:'Qui suis-je ?'},
+    {id:'time',family:'find',label:'Trouve l’époque',source:'times',prompt:'Quand cet événement a-t-il eu lieu ?'},
+    {id:'saying',family:'find',label:'Trouve l’expression',source:'sayings',prompt:'Quelle expression se cache ici ?'},
+    {id:'show',family:'find',label:'Trouve la série',source:'shows',prompt:'Quelle série reconnais-tu ?'}
   ];
   function series(data,mode,limit=10){
-    const groups=themes.filter(t=>mode==='mix'||t.id===mode).map(theme=>
+    const groups=themes.filter(t=>mode==='mix'||t.family===mode||t.id===mode).map(theme=>
       shuffle(data[theme.source]).map(row=>({theme,row})));
     const unique=new Set(),cards=[];
     // Randomize each pass so smaller packs are represented too.

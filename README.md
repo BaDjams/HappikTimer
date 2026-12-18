@@ -1,10 +1,10 @@
 # Happy Games
 
-L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (36 questions, deux barèmes) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
+L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (136 questions, deux barèmes) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
 
 ### Choisir une série de quiz
 
-Choisir un thème ou Mix & Match, puis 10 questions ou Partie libre. Mix & Match répartit les tirages entre tous les thèmes disponibles puis mélange leur ordre. Avec les deux thèmes actuels, cela donne cinq questions de culture générale et cinq indices de jeux vidéo. Les séries de dix sont sans doublon et se terminent automatiquement avec la correction de la dernière question. En partie libre, le paquet est remélangé une fois épuisé. Pour déclarer un thème, ajouter sa liste dans party.json et sa description à themes dans engine.js. Le champ prompt active la roue des indices.
+Choisir un thème ou Mix & Match, puis 10 questions ou Partie libre. Mix & Match répartit les tirages entre tous les thèmes disponibles puis mélange leur ordre. Une série Mix & Match de dix couvre les sept thèmes, culture générale comprise. Les séries de dix sont sans doublon et se terminent automatiquement avec la correction de la dernière question. En partie libre, le paquet est remélangé une fois épuisé. Pour déclarer un thème, ajouter sa liste dans party.json et sa description à themes dans engine.js. Le champ prompt active la roue des indices.
 
 ### Jouer entre amis
 
@@ -94,9 +94,11 @@ Les packs sont des fichiers JSON dans `www/packs/` :
 
 Le bilan reprend la question et les choix tirés, avec leurs effectifs. L’accord retient la plus grande proportion de votes pour un choix seul en tête. La division retient la répartition la plus équilibrée sur toutes les options (indice de Gini-Simpson normalisé). Le temps de réflexion est la moyenne des durées entre l’affichage des choix et le vote sur chaque appareil, hors animation et passage de main. Les abstentions sont ignorées. Il faut deux réponses en groupe. En solo, seul le temps est comparé. En cas d’égalité, le jeu affiche la première manche et le nombre de manches ex æquo. Seuls les trois résultats agrégés sont conservés pour le bilan de la partie.
 
-### Trouve le jeu
+### Famille « Trouve le… »
 
-Dans Happy Quiz, choisir « Trouve le jeu · roue des indices ». Une roue tire un indice parmi 20 sans répétition avant épuisement du paquet. Les indices sont des descriptions et réécritures libres, pas des transcriptions officielles. Chaque entrée de videoGames dans www/packs/party.json contient l’indice, le bon titre puis trois autres titres. L’hôte mélange les choix une seule fois pour tout le salon.
+Choisir « Tous les “Trouve le…” » pour une série mêlant les six thèmes à roue, ou sélectionner uniquement le jeu, le film, le personnage historique, l’époque, l’expression ou la série. Chaque thème propose 20 indices. En dix questions, les six thèmes apparaissent au moins une fois et au plus deux. La partie libre épuise les 120 indices avant de remélanger.
+
+Les répliques de films sont des reformulations inventées. Les personnages se présentent à la première personne. Les données de www/packs/party.json suivent le format [indice, bonne réponse, alternative 1, alternative 2, alternative 3]. Dans www/engine.js, family: 'find' inclut un thème dans cette famille. L’hôte mélange les choix une seule fois pour tout le salon.
 
 ### Barème du quiz
 

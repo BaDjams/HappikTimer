@@ -137,7 +137,7 @@ test('Trouve le jeu : roue, vingt indices sans répétition, réponse et reprise
 });
 
 test('Séries thématiques et mixtes sans doublons',()=>{
-  for(const [mode,count] of [['general',0],['video',10],['mix',5]]){
+  for(const [mode,count] of [['general',0],['video',10],['find',10]]){
     const cards=E.series(pack,mode);
     assert.equal(cards.length,10);
     assert.equal(new Set(cards.map(c=>c.question)).size,10);
@@ -162,7 +162,7 @@ test('Mix local : bilan automatique à la dixième réponse',async()=>{
     await tap('play');await tap('v0');
     if(n<10)await tap('next');
   }
-  assert.equal(wheels,5);
+  assert([8,9].includes(wheels));
   assert.match(root.innerHTML,/Bilan · 10 questions/);
   assert.match(root.innerHTML,/Bonne réponse/);
   assert(!root.innerHTML.includes('Manche suivante'));
@@ -195,4 +195,39 @@ test('Chrono local : points puis expiration sans clic',async()=>{
   await tap('next');await tap('play');clock+=15000;tick();
   assert.match(root.innerHTML,/Temps écoulé/);
   assert.match(root.innerHTML,/Alice · 11544 pt/);
+});
+test('Famille Trouve le… : 120 cartes, six roues, choix distincts et corrigés',()=>{
+  const themes=E.themes.filter(t=>t.family==='find');
+  assert.equal(themes.length,6);
+  const clues=new Set();
+  for(const t of themes){
+    const cards=E.series(pack,t.id,0);
+    assert.equal(cards.length,20);
+    assert.equal(E.series(pack,t.id).length,10);
+    for(const c of cards){
+      assert.equal(c.topic,t.label);
+      assert.equal(c.values.length,1);
+      const clue=c.values[0];
+      assert(!clues.has(clue));clues.add(clue);
+      const row=pack[t.source].find(r=>r[0]===clue);
+      assert.equal(c.options[c.answer],row[1]);
+      assert.equal(new Set(c.options).size,4);
+      assert.equal(c.options.length,4);
+      assert(c.question.includes(clue));
+    }
+  }
+  assert.equal(clues.size,120);
+});
+test('Famille seule et Mix & Match couvrent leurs thèmes sans doublon',()=>{
+  for(const [mode,size,topics] of [['find',120,6],['mix',136,7]]){
+    assert.equal(E.series(pack,mode,0).length,size);
+    for(let i=0;i<50;i++){
+      const cards=E.series(pack,mode);
+      assert.equal(new Set(cards.map(c=>c.question)).size,10);
+      const labels=new Set(cards.map(c=>c.topic));
+      assert.equal(labels.size,topics);
+      assert.equal(labels.has('Culture générale'),mode==='mix');
+      for(const label of labels)assert(cards.filter(c=>c.topic===label).length<=2);
+    }
+  }
 });

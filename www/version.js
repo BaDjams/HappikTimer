@@ -1,9 +1,10 @@
 // Version de l'application.
 // À chaque évolution : incrémenter APP_VERSION et ajouter une entrée en tête du CHANGELOG.
 // Le workflow GitHub Actions lit APP_VERSION pour renseigner le versionName de l'APK.
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.5.0";
 
 const CHANGELOG = [
+  { v: "2.5.0", notes: ["Famille Trouve le… : 120 indices sur les jeux, films, personnages, époques, expressions et séries."] },
   { v: "2.4.0", notes: ["Contre-la-montre : chaque milliseconde restante vaut un point si la réponse est juste."] },
   { v: "2.3.0", notes: ["Happy Quiz : 10 questions par thème ou en Mix & Match, avec bilan automatique."] },
   { v: "2.2.0", notes: ["Happy Quiz : retrouve le jeu vidéo derrière un indice tiré à la roue."] },

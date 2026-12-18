@@ -18,7 +18,7 @@ const Happy=(()=>{
     generation++;clearInterval(poll);room=null;showScreen('party');
     page('<h1>Happy <em>Games</em></h1><small>À quoi joue-t-on ?</small>'+
       btn('<b>◴</b><span>Happy Timer<small>Parcours solo et duels au chrono</small></span>','timer','tile')+
-      btn('<b>?</b><span>Happy Quiz<small>Culture générale et jeux vidéo</small></span>','quiz','tile gold')+
+      btn('<b>?</b><span>Happy Quiz<small>Culture générale et famille « Trouve le… »</small></span>','quiz','tile gold')+
       btn('<b>A/B</b><span>Happy Dilemmes<small>Roues du hasard et votes secrets</small></span>','dilemma','tile pink')+
       btn('Rejoindre un salon','join')+btn('Mes packs de dilemmes','edit','link'),'');
   }
@@ -26,9 +26,12 @@ const Happy=(()=>{
   const heading=()=>'<h2>Happy '+(quiz()?'Quiz':'Dilemmes')+'</h2>';
   const nameField='<label>Ton pseudo<input id="nickname-party" maxlength="22" autocomplete="off"></label>';
   const val=id=>document.getElementById(id).value.trim();
+  const themeOption=t=>'<option value="'+t.id+'">'+esc(t.label)+'</option>';
   function setup(){
     page(heading()+(quiz()? '<label>Thème du quiz<select id="pack"><option value="mix">Mix &amp; Match · tous les thèmes</option>'+
-      E.themes.map(t=>'<option value="'+t.id+'">'+esc(t.label)+'</option>').join('')+
+      E.themes.filter(t=>!t.family).map(themeOption).join('')+
+      '<optgroup label="Famille · Trouve le…"><option value="find">Tous les « Trouve le… »</option>'+
+      E.themes.filter(t=>t.family==='find').map(themeOption).join('')+'</optgroup>'+
       '</select></label><label>Durée de la partie<select id="length"><option value="10">10 questions</option><option value="0">Partie libre</option></select></label><label>Barème<select id="duration"><option value="0">Classique · 1 point par bonne réponse</option>'+
       E.durations.map(ms=>'<option value="'+ms+'">Contre-la-montre · '+ms/1000+' s</option>').join('')+
       '</select></label><small>Contre-la-montre · une bonne réponse rapporte les millisecondes restantes. Erreur ou délai dépassé = 0.</small>'  :
