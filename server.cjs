@@ -1,16 +1,16 @@
 // Serveur facultatif pour un réseau local de confiance. Node 20+.
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const {randomInt,randomBytes}=require('node:crypto');
-const {award}=require('./www/engine.js');
+const {award,review}=require('./www/engine.js');
 const rooms=new Map();
 const fail=message=>{throw Error(message)};
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function act({action,code,token,name,card,index,round,game}){
+function act({action,code,token,name,card,index,round,game,ms}){
   name=typeof name==='string'?name.trim().slice(0,22):'';
   if(action==='create'){
     if(!name||!['quiz','dilemma'].includes(game)||rooms.size>=200) fail('Création impossible');
     do {code=Array.from({length:6},()=>alphabet[randomInt(alphabet.length)]).join('')} while(rooms.has(code));
-    rooms.set(code,{game,players:[],round:0,phase:'lobby'});
+    rooms.set(code,{game,players:[],summary:{},round:0,phase:'lobby'});
     action='join';
   }
   const r=rooms.get(code);
@@ -40,9 +40,11 @@ function act({action,code,token,name,card,index,round,game}){
   if(action==='vote'){
     if(r.phase!=='vote'||round!==r.round||me.vote!=null||!Number.isInteger(index)||!r.card.options[index]) fail('Vote impossible');
     me.vote=index;
+    me.ms=Number.isSafeInteger(ms)&&ms>=0?ms:null;
   }
   if(action==='reveal'&&(!host||r.phase!=='vote'||round!==r.round)) fail('Action impossible');
   if(r.phase==='vote'&&(action==='reveal'||r.players.every(p=>p.vote!=null))){
+    review(r.summary,r.round,r.card,r.players);
     r.phase='result';
     if(r.game==='quiz') r.players.forEach(p=>p.score+=Number(p.vote===r.card.answer));
     else r.counts=award(r.players);
@@ -55,7 +57,7 @@ function act({action,code,token,name,card,index,round,game}){
   }
   r.time=Date.now();
   const result=r.phase==='result';
-  return {code,token,host,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
+  return {code,token,host,summary:r.phase==='finished'?r.summary:undefined,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
     card:r.card&&{...r.card,answer:result?r.card.answer:undefined},
     players:r.players.map(p=>({name:p.name,score:p.score,voted:p.vote!=null,vote:result&&r.game==='quiz'?p.vote:undefined,
       ...(r.phase==='finished'?{sheep:p.sheep,odd:p.odd,played:p.played,agree:p.agree}:{})}))};

@@ -39,13 +39,47 @@ test('Salon à trois clients, secrets et bilan',async t=>{
   const card=E.roll(pack.decks[5]);
   for(let round=1;round<=2;round++){
     assert.equal((await send('play',{round:round-1,card},a)).phase,'vote');
-    const one=await send('vote',{round,index:0},a);
+    const one=await send('vote',{round,index:0,ms:1000},a);
     assert(!one.counts&&!('vote' in one.players[0]));
     assert((await send('vote',{round,index:1},a)).error);
-    await send('vote',{round,index:1},b);
-    const last=await send('vote',{round,index:1},c);
+    await send('vote',{round,index:1,ms:2000},b);
+    const last=await send('vote',{round,index:1,ms:3000},c);
     assert.deepEqual(last.counts,[1,2]);assert(!('vote' in last.players[0]));
   }
   const end=await send('finish',{},a);
+  assert.equal(end.summary.slow.score,2000);assert.equal(end.summary.split.ties,2);assert.equal(end.summary.agreement.round,1);
   assert.equal(end.players[0].odd,2);assert.equal(end.players[2].sheep,2);
+});
+test('Temps forts : unanimité, partage à deux ou quatre, durées et abstentions',()=>{
+  const summary={};
+  const add=(round,options,votes)=>E.review(summary,round,{question:'Q'+round,options},
+    votes.map(([vote,ms])=>({vote,ms})));
+  add(1,['A','B'],[[1,100],[1,200],[1,300]]);
+  assert.equal(summary.agreement.score,1);assert(!summary.split);
+  add(2,['A','B'],[[0,6000],[1,4000],[null,90000]]);
+  assert.equal(summary.split.score,1);assert.equal(summary.slow.score,5000);
+  add(3,['A','B'],[[0,10000],[1,10],[1,10]]);
+  assert.equal(summary.slow.round,2);
+  add(4,['A','B'],[[1,99999],[null,0]]);
+  assert.equal(summary.agreement.ties,1);assert.equal(summary.slow.round,2);
+  const quiz={};
+  for(const [i,votes] of [[1,[0,0,1,1]],[2,[0,1,2,3]]])
+    E.review(quiz,i,{question:'Test',options:['A','B','C','D']},votes.map(vote=>({vote,ms:123})));
+  assert.equal(quiz.split.round,2);assert.deepEqual(quiz.split.counts,[1,1,1,1]);
+  assert.equal(quiz.slow.ties,2);assert(!quiz.agreement);
+});
+test('Écran partagé : temps de passage exclu et bilan affiché',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  let click,clock=0;
+  const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+  const ctx=vm.createContext({clearInterval,PartyEngine:E,showScreen(){},location:{hash:''},localStorage:{getItem:()=>null},
+    performance:{now:()=>clock},fetch:async()=>({json:()=>structuredClone(pack)}),
+    document:{querySelector:()=>root,getElementById:id=>({value:id==='names'?'Alice\nBob':'5'})}});
+  vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+  const tap=action=>click({target:{closest:()=>({dataset:{do:action}})}});
+  await tap('dilemma');await tap('local');await tap('play');
+  clock=2000;await tap('v0');clock+=55000;await tap('pass');clock+=4000;
+  await tap('v1');await tap('finish');
+  assert.match(root.innerHTML,/3,0 s en moyenne/);
+  assert.match(root.innerHTML,/50 \/ 50 %/);
 });

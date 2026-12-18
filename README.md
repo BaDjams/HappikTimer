@@ -85,3 +85,7 @@ Les packs sont des fichiers JSON dans `www/packs/` :
    la plus dure en premier).
 2. L'ajouter à la liste `www/packs/index.json`.
 3. L'ajouter aux `ASSETS` de `www/sw.js` pour qu'il soit disponible hors-ligne.
+
+### Temps forts du Quiz et des Dilemmes
+
+Le bilan reprend la question et les choix tirés, avec leurs effectifs. L’accord retient la plus grande proportion de votes pour un choix seul en tête. La division retient la répartition la plus équilibrée sur toutes les options (indice de Gini-Simpson normalisé). Le temps de réflexion est la moyenne des durées entre l’affichage des choix et le vote sur chaque appareil, hors animation et passage de main. Les abstentions sont ignorées. Il faut deux réponses en groupe. En solo, seul le temps est comparé. En cas d’égalité, le jeu affiche la première manche et le nombre de manches ex æquo. Seuls les trois résultats agrégés sont conservés pour le bilan de la partie.

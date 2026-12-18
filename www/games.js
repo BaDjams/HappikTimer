@@ -4,6 +4,7 @@ const Happy=(()=>{
   const btn=(label,action,style='')=>'<button class="'+style+'" data-do="'+action+'">'+label+'</button>';
   const back=btn('Accueil','home','link');
   const key='happy.games.v1';
+  let summary={},shownAt;
   let data,game,players,pack='all',bag=[],current,round,turn,room,poll,busy=false,generation=0;
   let custom=JSON.parse(localStorage.getItem(key)||'[]');
   function page(html,footer=back){
@@ -50,6 +51,26 @@ const Happy=(()=>{
   function vote(){
     page('<small>Manche '+round+' · '+(room?'Vote secret':esc(players[turn].name))+'</small><h2>'+esc(current.question)+'</h2>'+
       current.options.map((o,i)=>btn(esc(o),'v'+i,'choice '+(i%2?'pink':''))).join(''),quit);
+    shownAt=performance.now();
+  }
+  function highlights(records){
+    const categories=[
+      ['agreement','Le plus grand accord','Aucun choix ne se détache.'],
+      ['split','La plus divisive','Aucun vote partagé.'],
+      ['slow','La plus prise de tête','Pas assez de réponses chronométrées.']
+    ];
+    return '<h2>Les temps forts</h2>'+categories.map(([key,title,empty])=>{
+      if(players.length===1&&key!=='slow')return '';
+      const card=records[key];
+      if(!card)return '<small>'+title+' · '+empty+'</small>';
+      const label=key==='slow'?(card.score/1000).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' s en moyenne':
+        key==='agreement'?Math.round(card.score*100)+' % d’accord':
+        card.counts.map(c=>Math.round(c*100/card.n)).join(' / ')+' %';
+      return '<article class="highlight"><small>'+title+' · Manche '+card.round+'</small><strong>'+label+
+        '</strong><p>'+esc(card.question)+'</p>'+card.options.map((o,i)=>
+          '<div><span>'+esc(o)+'</span><b>'+card.counts[i]+' / '+card.n+'</b></div>').join('')+
+        (card.ties>1?'<small>'+card.ties+' manches ex æquo · première affichée</small>':'')+'</article>';
+    }).join('');
   }
   function finish(){
     let body='';
@@ -65,9 +86,10 @@ const Happy=(()=>{
           (max?ordered.map(p=>'<small>'+(p[field]===max?'★ ':'')+esc(p.name)+' · '+(p[field]||0)+'</small>').join(''):'Aucun point')+'</div>';
       }
     }else body='Partie solo terminée';
-    page('<h2>Bilan · '+round+' manche(s)</h2>'+body,btn('Accueil','leave','link'));
+    page('<h2>Bilan · '+round+' manche(s)</h2>'+body+highlights(room?room.summary:summary),btn('Accueil','leave','link'));
   }
   function result(){
+    if(!room)E.review(summary,round,current,players);
     const counts=quiz()?null:(room?room.counts:E.award(players));
     const total=counts?counts[0]+counts[1]:players.filter(p=>p.vote!=null).length;
     page('<small>Manche '+round+' · '+total+' vote(s)</small><h2>'+esc(current.question)+'</h2>'+
@@ -181,7 +203,7 @@ const Happy=(()=>{
     }
     if(a==='quiz'||a==='dilemma'){game=a;return setup()}
     if(a==='local'||a==='create'){
-      bag=[];round=0;pack=quiz()?'all':val('pack');
+      bag=[];round=0;summary={};pack=quiz()?'all':val('pack');
       if(a==='create')return sync('create',{game,name:val('nickname-party')});
       const names=val('names').split('\n').map(s=>s.trim().slice(0,22)).filter(Boolean);
       if(!names.length)names.push('Solo');
@@ -199,7 +221,9 @@ const Happy=(()=>{
     if(a==='pass')return vote();
     if(/^v\d$/.test(a)){
       const index=+a[1];
-      if(room)return sync('vote',{index});
+      const ms=Math.round(performance.now()-shownAt);
+      if(room)return sync('vote',{index,ms});
+      players[turn].ms=ms;
       players[turn].vote=index;
       if(quiz()&&index===current.answer)players[turn].score++;
       if(++turn===players.length)return result();

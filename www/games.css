@@ -29,3 +29,7 @@
 #party .error{color:#ffb1b1}
 #party .error:empty{display:none}
 @media(prefers-reduced-motion:reduce){#party .spin{animation:none}}
+#party .highlight{display:grid;gap:10px;padding:18px;border:1px solid #ffffff30;background:#ffffff0d;border-radius:20px;text-align:left}
+#party .highlight strong{color:var(--gold);font-size:1.35rem}
+#party .highlight div{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #ffffff24;padding-top:8px}
+#party .highlight b{white-space:nowrap;color:var(--mint)}

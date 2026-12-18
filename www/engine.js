@@ -54,6 +54,28 @@ const PartyEngine = (() => {
     }
     return counts;
   }
-  return {shuffle,roll,quiz,validate,award};
+  // Keep only the best round per category, even in unlimited play.
+  function review(summary,round,card,players){
+    const votes=players.filter(p=>Number.isInteger(p.vote)&&p.vote>=0&&p.vote<card.options.length);
+    const n=votes.length;
+    if(!n)return;
+    const counts=card.options.map((_,i)=>votes.filter(p=>p.vote===i).length);
+    const item={round,question:card.question,options:card.options,counts,n};
+    function record(key,score){
+      const old=summary[key];
+      if(!old||score>old.score+1e-10)summary[key]={...item,score,ties:1};
+      else if(Math.abs(score-old.score)<1e-10)old.ties++;
+    }
+    if(n>=2){
+      const max=Math.max(...counts);
+      if(counts.filter(x=>x===max).length===1)record('agreement',max/n);
+      // Normalized Gini impurity reaches 1 at an even split for any number of choices.
+      const k=counts.length;
+      if(max<n)record('split',(1-counts.reduce((sum,c)=>sum+(c/n)**2,0))*k/(k-1));
+    }
+    if((n>=2||players.length===1)&&votes.every(p=>Number.isFinite(p.ms)&&p.ms>=0))
+      record('slow',votes.reduce((sum,p)=>sum+p.ms,0)/n);
+  }
+  return {shuffle,roll,quiz,validate,award,review};
 })();
 if(typeof module!=='undefined') module.exports=PartyEngine;
