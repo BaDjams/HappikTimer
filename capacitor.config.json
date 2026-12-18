@@ -1,6 +1,6 @@
 {
   "appId": "fr.happik.runner",
-  "appName": "Happy Time",
+  "appName": "Happy Games",
   "webDir": "www",
   "android": {
     "backgroundColor": "#4b1d8f"

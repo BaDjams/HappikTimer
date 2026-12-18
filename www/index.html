@@ -3,24 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Happy Time</title>
+  <title>Happy Games</title>
   <meta name="theme-color" content="#4b1d8f">
   <link rel="manifest" href="manifest.webmanifest">
   <!-- PWA iOS : plein écran quand l'app est ajoutée à l'écran d'accueil -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Happy Time">
+  <meta name="apple-mobile-web-app-title" content="Happy Games">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="games.css">
 </head>
 <body>
 
   <!-- ÉCRAN ACCUEIL -->
-  <div id="screen-home" class="screen active">
+  <main id="party" class="screen active"><section><h1>Happy Games</h1></section></main>
+  <div id="screen-home" class="screen scrollable">
+    <button class="btn btn-ghost btn-small" onclick="Happy.home()">Happy Games</button>
     <div class="stars-bg"></div>
-    <h1 class="app-title"><span class="bounce">⏱</span> Happy<br>Time</h1>
+    <h1 class="app-title"><span class="bounce">⏱</span> Happy Timer</h1>
     <p class="subtitle">Quelle activité souhaites-tu faire ?</p>
     <button class="btn btn-big btn-green" onclick="chooseActivity('solo')">🚀 Course solo</button>
     <button class="btn btn-big btn-blue" onclick="chooseActivity('versus')">⚔️ Versus 1 contre 1</button>
@@ -220,7 +223,7 @@
         <button class="btn btn-blue btn-small" onclick="exportLeaderboard()">📤 Exporter les scores</button>
         <button class="btn btn-orange btn-small" onclick="openImport()">📥 Importer</button>
       </div>
-      <p class="version-line">Happy Time <strong>v<span id="version-num"></span></strong></p>
+      <p class="version-line">Happy Games <strong>v<span id="version-num"></span></strong></p>
       <div id="changelog" class="changelog"></div>
     </div>
     <div id="leaderboard-list" class="leaderboard-list"></div>
@@ -240,6 +243,7 @@
 
   <script src="version.js"></script>
   <script src="app.js"></script>
+  <script src="engine.js"></script><script src="games.js"></script>
   <script>
     // Service worker uniquement pour la version web (Pages) : dans l'APK Capacitor,
     // les fichiers sont déjà locaux et un cache figerait l'app sur une vieille version.

@@ -1,7 +1,7 @@
 {
-  "name": "Happy Time",
-  "short_name": "Happy Time",
-  "description": "Défis chronométrés par packs d'épreuves : courses solo et duels 1 contre 1",
+  "name": "Happy Games",
+  "short_name": "Happy Games",
+  "description": "Parcours chronométrés, quiz et dilemmes entre amis",
   "lang": "fr",
   "start_url": ".",
   "scope": ".",
