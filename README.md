@@ -1,4 +1,25 @@
-# ⏱ Happy Time
+# Happy Games
+
+L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (16 questions, un point par bonne réponse) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties continuent sans quota jusqu’au bilan. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
+
+### Jouer entre amis
+
+Sur un appareil, saisir un prénom par ligne, ou laisser vide pour jouer seul. Les joueurs se passent le téléphone entre les votes.
+
+Sur plusieurs appareils, télécharger le dépôt, extraire le ZIP sur le PC et lancer Happy-Games.cmd sous Windows ou `node server.cjs` avec Node 20 ou plus récent. Sur un réseau privé de confiance, ouvrir dans chaque navigateur l’adresse HTTP du PC indiquée dans la console (port 8787 par défaut). Le premier joueur choisit le jeu, entre son pseudo et crée un salon. Les autres rejoignent avec le code à six caractères ou le lien avant de commencer. GitHub Pages et l’APK seuls ne fournissent pas ce serveur. Ne pas exposer ce serveur HTTP sur Internet.
+
+Garder les onglets ouverts. Une actualisation perd la session. Si un joueur se déconnecte, l’hôte peut voter puis clore la manche. Les salons sont en mémoire et expirent après deux heures sans requête ou à l’arrêt du serveur. Le bilan reste accessible aux participants tant que le serveur tourne.
+
+### Deux classements de dilemmes
+
+Dès trois suffrages, +1 Mouton à chaque membre de la majorité et +1 Bizarre aux autres votants. Une égalité ou une abstention ne rapporte rien. Les deux palmarès récompensent tous les premiers ex æquo au bilan. À deux, le jeu affiche le pourcentage d’accords sur les manches où les deux ont voté. Le salon transmet les totaux de chaque choix, sans les votes nominatifs. Les scores finaux peuvent permettre de déduire des choix.
+
+### Créer un modèle
+
+Dans Mes packs, saisir la question et les deux propositions. Exemple pour la question « Pour {0}, accepterais-tu de {1} pendant {2} ? » avec les choix Oui et Non, remplir les roues 0 à 2 avec des montants, des actions et des durées. Une ligne par valeur, par exemple « un château|3 » pour un poids de 3. Conserver les roues vides pour une carte fixe. Les modèles personnalisés restent dans le navigateur. Copier le JSON pour les partager et le coller sur un autre appareil pour les importer. Les modèles fournis et les quiz sont dans www/packs/party.json. Tests avec `node --test party.test.cjs`.
+
+# Happy Timer
+
 
 Des défis chronométrés, seul ou à deux, organisés en **packs d'épreuves**.
 Disponible en **APK Android** et en **application web (PWA)** pour iPhone et tout navigateur.

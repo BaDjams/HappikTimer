@@ -1,0 +1,39 @@
+{
+ "version":1,
+ "decks":[
+ {"title":"En bonne compagnie","question":"Tu préfères…","options":["{0} avec {1}","{2} avec {3}"],"wheels":["aventures","compagnons","aventures","compagnons"]},
+ {"title":"À quel prix ?","question":"Pour {0}, accepterais-tu de {1} pendant {2} ?","options":["Marché conclu","Même pas en rêve"],"wheels":["prix","gages","durées"]},
+ {"title":"Pouvoirs douteux","question":"Quel pouvoir choisis-tu ?","options":["{0}, mais {1}","{2}, mais {3}"],"wheels":["pouvoirs","effets","pouvoirs","effets"]},
+ {"title":"Le million","question":"Pour un million d’euros, accepterais-tu de {0} pendant {1} ?","options":["Oui","Non"],"wheels":["gages","durées"]},
+ {"title":"Le colocataire","question":"Qui prend la chambre libre ?","options":["{0}","{1}"],"wheels":["compagnons","compagnons"]},
+ {"title":"Le grand saut","question":"Tu peux voyager une seule fois dans le temps. Où vas-tu ?","options":["Cent ans dans le passé","Cent ans dans le futur"],"wheels":[]},
+ {"title":"Sans filtre","question":"Quel secret préfères-tu dévoiler à toute la table ?","options":["Ta dernière recherche","Ton dernier message envoyé"],"wheels":[]}
+ ],
+ "pools":{
+ "aventures":["Traverser le Sahara","Ouvrir une crêperie","Passer Noël dans un ascenseur","Faire le tour du monde en tandem","Diriger un sous-marin","Monter un groupe de métal","Partager une tente au sommet du mont Blanc","Tenir un gîte hanté","Négocier la paix sur Mars","Braquer une banque dans un film muet","Garder douze triplés","Participer à un concours de tango"],
+ "compagnons":["un pingouin syndicaliste","un fantôme qui a peur du noir","ton pire ennemi","un dragon végétarien","un cheval qui corrige ta grammaire","un influenceur en direct permanent","ta prochaine incarnation","un sosie de ta mère","un magicien qui rate tout","un canard persuadé d’être Napoléon","un pirate sujet au mal de mer","un détective qui te soupçonne"],
+ "prix":["10 €","un abonnement à vie au fromage","10 000 €","un château en Normandie","trois vœux","un million d’euros","la jeunesse éternelle","un aller simple pour la Lune"],
+ "gages":["parler en alexandrins","porter un costume de homard","finir chaque phrase par « chef »","faire tes courses en marche arrière","te déplacer en sautillant","commenter ta vie à voix haute","saluer chaque porte avant de l’ouvrir","laisser tes amis choisir ta coiffure","chanter au lieu de parler","vouvoyer tous les animaux","signer chaque message « Bisous, maman »","faire une révérence à chaque voiture rouge"],
+ "durées":["dix minutes","une soirée","deux jours","un mois","un an","dix ans","le reste de ta vie"],
+ "pouvoirs":["Voler","Lire dans les pensées","Devenir invisible","Arrêter le temps","Te téléporter","Parler aux animaux","Prédire l’avenir","Respirer sous l’eau","Changer de visage","Remonter le temps"],
+ "effets":["uniquement le mardi","tu sens le camembert","tu dois chanter très fort","un orchestre te suit","tes vêtements restent sur place","tu oublies ton prénom","ta voix devient celle d’un canard","tu brilles dans le noir","ton ex reçoit une notification","seulement quand personne ne te croit"]
+ },
+ "quiz":[
+ ["Quel animal possède trois cœurs ?","Le poulpe","La baleine","Le crabe","Le thon"],
+ ["Combien de faces possède un dodécaèdre ?","12","10","20","8"],
+ ["Quel est le symbole de l’or ?","Au","Ag","Or","Fe"],
+ ["Quelle ville est la capitale du Canada ?","Ottawa","Toronto","Montréal","Vancouver"],
+ ["Qui a écrit Les Misérables ?","Victor Hugo","Émile Zola","Gustave Flaubert","George Sand"],
+ ["Quel est le plus grand océan ?","Pacifique","Atlantique","Indien","Arctique"],
+ ["Quelle planète est la plus proche du Soleil ?","Mercure","Vénus","Mars","Terre"],
+ ["Quel pays a offert la statue de la Liberté aux États-Unis ?","La France","Le Royaume-Uni","L’Italie","La Grèce"],
+ ["Combien de cases compte un échiquier ?","64","81","100","56"],
+ ["Quel gaz domine dans l’air terrestre ?","Le diazote","Le dioxygène","Le dioxyde de carbone","L’hélium"],
+ ["Quel fleuve traverse Rouen ?","La Seine","La Loire","La Garonne","Le Rhône"],
+ ["Quel nombre vaut XL en chiffres romains ?","40","60","90","15"],
+ ["Quel peintre a réalisé Guernica ?","Pablo Picasso","Salvador Dalí","Claude Monet","Joan Miró"],
+ ["Quelle mer borde la ville de Nice ?","La Méditerranée","La mer Noire","L’Adriatique","La mer Rouge"],
+ ["Quel instrument mesure la pression atmosphérique ?","Le baromètre","L’anémomètre","Le thermomètre","Le sismographe"],
+ ["Quel est le carré de 13 ?","169","156","196","179"]
+ ]
+}

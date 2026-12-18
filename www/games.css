@@ -1,0 +1,31 @@
+#party{overflow:auto;justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#45257e,transparent 72%),#16132e;font:500 1rem/1.45 system-ui,sans-serif;--mint:#71efce;--gold:#ffda76}
+#party section{margin:auto;width:min(100%,550px);display:grid;gap:14px;overflow-wrap:anywhere}
+#party h1{font-size:clamp(2rem,9vw,3.8rem);letter-spacing:-.055em;line-height:1.04;font-weight:950}
+#party h1 em{color:var(--gold)}
+#party h2{line-height:1.18;font-size:1.55rem}
+#party small{display:block;color:#d0c8ed;font-size:.92rem}
+#party button,#party input,#party textarea,#party select{min-width:0;width:100%;font:inherit;padding:13px;border-radius:16px;border:1px solid #ffffff36;color:white;background:#322956;touch-action:manipulation}
+#party input,#party textarea{user-select:text;-webkit-user-select:text;background:#191632}
+#party button{cursor:pointer;font-weight:750;transition:transform .15s}
+#party button:active{transform:scale(.97)}
+#party button:disabled{opacity:.55}
+#party .main,#party .tile,#party .choice{background:var(--mint);color:#17152d;box-shadow:0 5px #0004;border:none;margin-bottom:4px}
+#party .tile{display:flex;text-align:left;align-items:center;gap:18px;padding:20px;font-size:1.45rem;border-radius:24px}
+#party .tile small,#party .choice small{color:#26213d;font-weight:550}
+#party .tile b{display:grid;place-items:center;flex:none;width:60px;height:60px;background:#ffffff75;border-radius:20px;font-size:2rem;transform:rotate(-7deg)}
+#party .pink{background:#ff9daf}
+#party .gold{background:var(--gold)}
+#party .link{border:0;background:none;color:#dfd7ff;padding:7px}
+#party .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+#party .row>*{flex:1;min-width:110px}
+#party .choice{font-size:1.14rem;padding:18px}
+#party .disc{margin:8px auto;width:clamp(54px,15vw,94px);aspect-ratio:1;border:4px solid white;box-shadow:0 4px #0004;border-radius:50%;background:radial-gradient(circle,#282044 12%,white 13% 17%,transparent 18%),repeating-conic-gradient(#ff98ae 0 45deg,#ffda76 45deg 90deg,#71efce 90deg 135deg,#9686ff 135deg 180deg)}
+#party .wheel{position:relative;flex:1;min-width:0}
+#party .wheel:before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:17px solid #fff;z-index:1}
+#party .spin{animation:roll 1.35s cubic-bezier(.15,.55,.18,1) forwards}
+@keyframes roll{to{transform:rotate(1420deg)}}
+#party label{text-align:left;display:grid;gap:5px}
+#party .code{letter-spacing:.13em;color:var(--gold);font-size:2rem}
+#party .error{color:#ffb1b1}
+#party .error:empty{display:none}
+@media(prefers-reduced-motion:reduce){#party .spin{animation:none}}

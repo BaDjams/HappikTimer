@@ -1,0 +1,217 @@
+const Happy=(()=>{
+  const root=document.querySelector('#party section'), E=PartyEngine;
+  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const btn=(label,action,style='')=>'<button class="'+style+'" data-do="'+action+'">'+label+'</button>';
+  const back=btn('Accueil','home','link');
+  const key='happy.games.v1';
+  let data,game,players,pack='all',bag=[],current,round,turn,room,poll,busy=false,generation=0;
+  let custom=JSON.parse(localStorage.getItem(key)||'[]');
+  function page(html,footer=back){
+    root.innerHTML=html+'<p class="error" role="alert"></p>'+footer;
+    root.parentElement.scrollTop=0;
+  }
+  function error(e){root.querySelector('.error').textContent=e.message}
+  function home(){
+    generation++;clearInterval(poll);room=null;showScreen('party');
+    page('<h1>Happy <em>Games</em></h1><small>À quoi joue-t-on ?</small>'+
+      btn('<b>◴</b><span>Happy Timer<small>Parcours solo et duels au chrono</small></span>','timer','tile')+
+      btn('<b>?</b><span>Happy Quiz<small>Culture générale et points</small></span>','quiz','tile gold')+
+      btn('<b>A/B</b><span>Happy Dilemmes<small>Roues du hasard et votes secrets</small></span>','dilemma','tile pink')+
+      btn('Rejoindre un salon','join')+btn('Mes packs de dilemmes','edit','link'),'');
+  }
+  const quiz=()=>game==='quiz';
+  const heading=()=>'<h2>Happy '+(quiz()?'Quiz':'Dilemmes')+'</h2>';
+  const nameField='<label>Ton pseudo<input id="nickname-party" maxlength="22" autocomplete="off"></label>';
+  const val=id=>document.getElementById(id).value.trim();
+  function setup(){
+    page(heading()+(quiz()?'<small>Une bonne réponse vaut un point.</small>':
+      '<small>À deux, mesurez votre complicité. Dès trois votes, la majorité marque un point Mouton, la minorité un point Bizarre. Égalité sans point. Deux classements au bilan.</small><label>Type de dilemme<select id="pack"><option value="all">Tous les modèles</option>'+
+      data.decks.concat(custom).map((d,i)=>'<option value="'+i+'">'+esc(d.title)+'</option>').join('')+'</select></label>')+
+      '<label>Sur cet appareil, un prénom par ligne<textarea rows="3" id="names" placeholder="Camille&#10;Alex"></textarea></label>'+
+      btn('Jouer sur cet appareil','local','main')+'<small>Ou chacun sur son téléphone</small>'+nameField+btn('Créer un salon','create'));
+  }
+  function nextCard(){
+    const list=quiz()?data.quiz:data.decks.concat(custom);
+    if(!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
+    const d=bag.pop();
+    return quiz()?E.quiz(d):E.roll(d);
+  }
+  function wheels(n,spin=false){
+    return '<div class="row">'+Array.from({length:n},(_,i)=>'<div class="wheel"><div class="disc '+(spin?'spin':'')+'" style="animation-delay:'+i*.1+'s"></div></div>').join('')+'</div>';
+  }
+  function ready(){
+    const list=data.decks.concat(custom);
+    if(!quiz()&&!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
+    const d=bag.at(-1), n=d?.wheels.length||0;
+    page(heading()+'<small>Manche '+(round+1)+'</small>'+(d?'<h2>'+esc(d.title)+'</h2>'+wheels(n):'')+
+      btn(n?'Lancer les roues':'Afficher la question','play','main'),quit);
+  }
+  const quit=btn('Quitter la partie','leave','link');
+  function vote(){
+    page('<small>Manche '+round+' · '+(room?'Vote secret':esc(players[turn].name))+'</small><h2>'+esc(current.question)+'</h2>'+
+      current.options.map((o,i)=>btn(esc(o),'v'+i,'choice '+(i%2?'pink':''))).join(''),quit);
+  }
+  function finish(){
+    let body='';
+    if(quiz()) body=players.slice().sort((a,b)=>b.score-a.score).map(p=>esc(p.name)+' · '+p.score+' pt').join('<br>');
+    else if(players.length===2){
+      const {played=0,agree=0}=players[0];
+      body=played?'<h1>'+Math.round(100*agree/played)+' %</h1> de complicité · '+agree+' accords sur '+played:'Aucun vote commun';
+    }else if(players.length>2){
+      for(const [field,title] of [['sheep','Mouton'],['odd','Bizarre']]){
+        const ordered=players.slice().sort((a,b)=>(b[field]||0)-(a[field]||0));
+        const max=ordered[0][field]||0;
+        body+='<div class="choice '+(field==='odd'?'pink':'')+'"><strong>'+title+'</strong><br>'+
+          (max?ordered.map(p=>'<small>'+(p[field]===max?'★ ':'')+esc(p.name)+' · '+(p[field]||0)+'</small>').join(''):'Aucun point')+'</div>';
+      }
+    }else body='Partie solo terminée';
+    page('<h2>Bilan · '+round+' manche(s)</h2>'+body,btn('Accueil','leave','link'));
+  }
+  function result(){
+    const counts=quiz()?null:(room?room.counts:E.award(players));
+    const total=counts?counts[0]+counts[1]:players.filter(p=>p.vote!=null).length;
+    page('<small>Manche '+round+' · '+total+' vote(s)</small><h2>'+esc(current.question)+'</h2>'+
+      current.options.map((o,i)=>{
+        const group=players.filter(p=>p.vote===i);
+        return '<div class="choice '+(i%2?'pink':'')+'"><strong>'+esc(o)+'</strong><small>'+
+          (quiz()?(i===current.answer?'Bonne réponse · ':'')+group.map(p=>esc(p.name)).join(', '):
+          (total?Math.round(counts[i]*100/total)+' % · ':'')+counts[i]+' vote(s)')+'</small></div>';
+      }).join('')+(quiz()?players.slice().sort((a,b)=>b.score-a.score).map(p=>esc(p.name)+' · '+p.score+' pt').join('<br>'):'')+
+      (counts&&players.length>2?(total<3?'Moins de trois votes · aucun point':counts[0]===counts[1]?'Égalité · aucun point':'Majorité +1 Mouton · minorité +1 Bizarre'):'')+
+      (!room||room.host?btn('Manche suivante','next','main')+btn('Terminer et voir le bilan','finish'):'En attente de la prochaine manche…'),quit);
+  }
+  async function api(action,extra={}){
+    const res=await fetch('./room',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action,code:room?.code,token:room?.token,round,...extra})}).catch(()=>null);
+    if(!res||!res.headers.get('content-type')?.includes('application/json'))
+      throw Error('Sur le PC, lance Happy-Games.cmd avec Node.js, puis ouvre l’adresse Wi-Fi affichée dans le navigateur de chaque joueur.');
+    const r=await res.json();if(r.error) throw Error(r.error);return r;
+  }
+  async function sync(action,extra){
+    const g=generation,r=await api(action,extra);
+    if(g!==generation)return;
+    const same=room?.round===r.round&&room?.phase===r.phase;
+    if(same&&JSON.stringify(room)===JSON.stringify(r)){error(Error(''));return}
+    const wasVoted=room?.voted;
+    room=r;round=r.round;players=r.players;game=r.game;current=r.card;
+    if(!poll)poll=setInterval(async()=>{
+      if(busy||!room)return;
+      busy=true;try{await sync('read')}catch(e){error(e)}finally{busy=false}
+    },1500);
+    if(r.phase==='finished')finish();
+    else if(r.phase==='lobby'){
+      page(heading()+'<small>Code du salon</small><strong class="code">'+r.code+'</strong><small>Sur le même Wi-Fi, ouvrez ce lien</small><input readonly value="'+esc(location.origin+location.pathname+'#'+r.code)+'" onclick="this.select()">'+
+        players.map(p=>esc(p.name)).join(' · ')+(r.host?btn('Commencer','start','main'):'En attente du lancement…'),quit);
+    }else if(r.phase==='ready'){
+      if(r.host)ready();else page('Le premier tirage arrive…',quit);
+    }else if(r.phase==='result') result();
+    else if(r.voted){
+      page('<h2>Vote enregistré</h2>'+players.filter(p=>p.voted).length+' / '+players.length+' votes'+
+        (r.host?btn('Clore le vote maintenant','reveal'):'En attente des autres joueurs…'),quit);
+    }else if(!same||wasVoted) await animate();
+  }
+  async function animate(){
+    if(current.values.length){
+      page('<h2>'+esc(current.title)+'</h2>'+wheels(current.values.length,true),'');
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const slots=document.createElement('div');
+        root.append(slots);
+        await new Promise(resolve=>setTimeout(resolve,950));
+        for(const value of current.values){
+          const line=document.createElement('strong');
+          line.textContent=value;
+          slots.append(line,document.createElement('br'));
+          await new Promise(resolve=>setTimeout(resolve,300));
+        }
+        await new Promise(resolve=>setTimeout(resolve,550));
+      }
+    }
+    vote();
+  }
+  function editor(){
+    page('<h2>Mes packs</h2>'+custom.map((d,i)=>btn(esc(d.title),'edit'+i)).join('')+
+      btn('Nouveau modèle','new','main')+
+      '<label>Pack à partager en JSON<textarea id="json" rows="4">'+esc(JSON.stringify({version:1,decks:custom}))+'</textarea></label>'+
+      btn('Sélectionner pour copier','copy')+btn('Importer le texte et ajouter les modèles','import'));
+  }
+  function form(i){
+    const d=custom[i]||{title:'',question:'Tu préfères…',options:['{0} avec {1}','{2} avec {3}'],wheels:[]};
+    page('<h2>Créer un dilemme</h2>'+[d.title,d.question,...d.options].map((x,j)=>'<label>'+['Titre','Question','Choix A','Choix B'][j]+'<input id="f'+j+'" maxlength="200" value="'+esc(x)+'"></label>').join('')+
+      '<small>Place {0} à {3} dans tes textes. Remplis les roues dans l’ordre, une idée par ligne. Ajoute |3 pour tripler son poids. Laisse tout vide pour un dilemme fixe.</small>'+
+      [0,1,2,3].map(j=>'<label>Roue {'+j+'}<textarea id="w'+j+'" placeholder="Un dragon&#10;Un lama|3">'+esc((d.wheels[j]||[]).map(x=>x.text+'|'+x.weight).join('\n'))+'</textarea></label>').join('')+
+      btn('Enregistrer','save'+i,'main')+(custom[i]?btn('Supprimer','del'+i):''),btn('Annuler','edit'));
+  }
+  function save(list){
+    list.forEach(E.validate);localStorage.setItem(key,JSON.stringify(list));custom=list;editor();
+  }
+  async function handle(a){
+    if(a==='timer')return showScreen('screen-home');
+    if(a==='home')return home();
+    if(a==='edit')return editor();
+    if(a==='new')return form(custom.length);
+    if(a.startsWith('edit'))return form(+a.slice(4));
+    if(a.startsWith('del'))return confirm('Supprimer ce modèle ?')&&save(custom.filter((_,i)=>i!==+a.slice(3)));
+    if(a==='copy')return document.getElementById('json').select();
+    if(a==='import'){
+      const obj=JSON.parse(val('json'));
+      if(obj.version!==1||!Array.isArray(obj.decks)||obj.decks.length>100)throw Error('Pack invalide');
+      return save(custom.concat(obj.decks));
+    }
+    if(a.startsWith('save')){
+      const list=custom.slice();
+      const sets=[0,1,2,3].map(i=>val('w'+i));
+      while(sets.at(-1)==='')sets.pop();
+      list[+a.slice(4)]={title:val('f0'),question:val('f1'),options:[val('f2'),val('f3')],
+        wheels:sets.map(s=>s.split('\n').map(line=>{
+          const [text,weight='1']=line.split('|');return {text:text.trim(),weight:Number(weight)};
+        }))};
+      return save(list);
+    }
+    if(a==='leave'){
+      if(room?.phase!=='finished'&&!confirm(room?.host?'Fermer le salon pour tous ?':'Quitter la partie ?'))return;
+      if(room&&room.phase!=='finished')api('leave').catch(()=>{});
+      clearInterval(poll);poll=null;return home();
+    }
+    if(a==='join')return page('<h2>Rejoindre un salon</h2>'+nameField+'<label>Code du salon<input id="code" maxlength="6" value="'+esc(location.hash.slice(1,7))+'"></label>'+btn('Rejoindre','enter','main'));
+    if(a==='enter')return sync('join',{name:val('nickname-party'),code:val('code').toUpperCase()});
+    if(!data&&!room){
+      const json=await (await fetch('packs/party.json')).json();
+      json.decks.forEach(d=>{d.wheels=d.wheels.map(k=>json.pools[k].map(text=>({text,weight:1})));E.validate(d)});
+      data=json;
+    }
+    if(a==='quiz'||a==='dilemma'){game=a;return setup()}
+    if(a==='local'||a==='create'){
+      bag=[];round=0;pack=quiz()?'all':val('pack');
+      if(a==='create')return sync('create',{game,name:val('nickname-party')});
+      const names=val('names').split('\n').map(s=>s.trim().slice(0,22)).filter(Boolean);
+      if(!names.length)names.push('Solo');
+      if(new Set(names).size!==names.length)throw Error('Choisis des prénoms différents.');
+      players=names.map(name=>({name,score:0}));return ready();
+    }
+    if(a==='start'||a==='reveal')return sync(a);
+    if(a==='finish')return room?sync('finish'):finish();
+    if(a==='next')return ready();
+    if(a==='play'){
+      const card=nextCard();
+      if(room)return sync('play',{card});
+      current=card;turn=0;round++;return animate();
+    }
+    if(a==='pass')return vote();
+    if(/^v\d$/.test(a)){
+      const index=+a[1];
+      if(room)return sync('vote',{index});
+      players[turn].vote=index;
+      if(quiz()&&index===current.answer)players[turn].score++;
+      if(++turn===players.length)return result();
+      page('<h2>Passe l’appareil à '+esc(players[turn].name)+'</h2>'+btn('À moi de jouer','pass','main'),quit);
+    }
+  }
+  root.addEventListener('click',async e=>{
+    const a=e.target.closest('button')?.dataset.do;
+    if(!a||busy)return;
+    busy=true;try{await handle(a)}catch(err){error(err)}finally{busy=false}
+  });
+  home();
+  if(/^#[A-Z2-9]{6}$/.test(location.hash))handle('join');
+  return {home};
+})();

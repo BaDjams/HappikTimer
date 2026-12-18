@@ -8,6 +8,7 @@ const ASSETS = [
   "index.html",
   "style.css",
   "app.js",
+  "games.css", "games.js", "engine.js", "packs/party.json",
   "version.js",
   "manifest.webmanifest",
   "packs/index.json",
@@ -24,7 +25,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("happy-time-") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
