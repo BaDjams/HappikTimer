@@ -89,3 +89,7 @@ Les packs sont des fichiers JSON dans `www/packs/` :
 ### Temps forts du Quiz et des Dilemmes
 
 Le bilan reprend la question et les choix tirés, avec leurs effectifs. L’accord retient la plus grande proportion de votes pour un choix seul en tête. La division retient la répartition la plus équilibrée sur toutes les options (indice de Gini-Simpson normalisé). Le temps de réflexion est la moyenne des durées entre l’affichage des choix et le vote sur chaque appareil, hors animation et passage de main. Les abstentions sont ignorées. Il faut deux réponses en groupe. En solo, seul le temps est comparé. En cas d’égalité, le jeu affiche la première manche et le nombre de manches ex æquo. Seuls les trois résultats agrégés sont conservés pour le bilan de la partie.
+
+### Trouve le jeu
+
+Dans Happy Quiz, choisir « Trouve le jeu · roue des indices ». Une roue tire un indice parmi 20 sans répétition avant épuisement du paquet. Les indices sont des descriptions et réécritures libres, pas des transcriptions officielles. Chaque entrée de videoGames dans www/packs/party.json contient l’indice, le bon titre puis trois autres titres. L’hôte mélange les choix une seule fois pour tout le salon.

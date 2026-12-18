@@ -18,6 +18,28 @@
  "pouvoirs":["Voler","Lire dans les pensées","Devenir invisible","Arrêter le temps","Te téléporter","Parler aux animaux","Prédire l’avenir","Respirer sous l’eau","Changer de visage","Remonter le temps"],
  "effets":["uniquement le mardi","tu sens le camembert","tu dois chanter très fort","un orchestre te suit","tes vêtements restent sur place","tu oublies ton prénom","ta voix devient celle d’un canard","tu brilles dans le noir","ton ex reçoit une notification","seulement quand personne ne te croit"]
  },
+ "videoGames":[
+ ["All you got to do was follow the damn train CJ! — En clair, il suffisait de suivre ce fichu train, CJ !","GTA: San Andreas","GTA: Vice City","GTA IV","GTA V"],
+ ["Aventurier ? Moi aussi, autrefois. Et puis mon genou a fait la connaissance d’une flèche.","Skyrim","Oblivion","The Witcher 3","Dragon Age: Origins"],
+ ["On me promet un gâteau à la fin des tests. Les murs ont une tout autre version de l’histoire.","Portal","Half-Life 2","The Stanley Parable","Superliminal"],
+ ["On m’a demandé très poliment de faire des choses terribles. Sous l’océan, la politesse est un outil de manipulation.","BioShock","Dishonored","SOMA","Prey"],
+ ["Je voulais récupérer une dette dans un ranch. Bien plus tard, un médecin de Saint Denis m’a expliqué le prix de cette visite.","Red Dead Redemption 2","Red Dead Revolver","Red Dead Redemption","Call of Juarez"],
+ ["J’arrive dans un village espagnol pour une mission de sauvetage. La cloche sonne et mes assaillants abandonnent soudain la partie.","Resident Evil 4","Resident Evil Village","The Evil Within","Silent Hill 2"],
+ ["Je me réveille à la morgue. Un crâne flottant bavard m’aide à comprendre les tatouages que je me suis laissés dans le dos.","Planescape: Torment","Baldur’s Gate II","Divinity: Original Sin","Diablo II"],
+ ["Un meurtre à résoudre ? D’accord, mais retrouvons déjà ma chaussure. Et mon nom. Et mon insigne.","Disco Elysium","L.A. Noire","Heavy Rain","Alan Wake"],
+ ["Ma journée de travail commence par une traversée en monorail et finit en catastrophe scientifique à Black Mesa. Je porte une combinaison orange.","Half-Life","DOOM 3","Deus Ex","Dead Space"],
+ ["Je suis livreur. On m’a tiré dans la tête pour un jeton de casino et un robot m’a déterré.","Fallout: New Vegas","Fallout 3","Fallout 4","Rage"],
+ ["Dans cette ville, mon premier gros contrat tourne mal. Depuis, une star du rock décédée squatte ma tête.","Cyberpunk 2077","Watch Dogs","Sleeping Dogs","Saints Row IV"],
+ ["Ça fait vingt-deux minutes que je suis parti ? Alors dépêche-toi de finir ta guimauve, le soleil va encore exploser.","Outer Wilds","The Outer Worlds","No Man’s Sky","Starfield"],
+ ["Un mauvais sort me transforme en peste Mojo. Il me reste trois jours pour empêcher la lune de tomber sur Bourg-Clocher.","The Legend of Zelda: Majora’s Mask","The Legend of Zelda: Ocarina of Time","The Legend of Zelda: The Wind Waker","The Legend of Zelda: Twilight Princess"],
+ ["Pour coincer Rex Fury, il me faut un uniforme de policier, une pioche de mineur et une tenue d’astronaute. Tout ça en petites briques.","LEGO City Undercover","LEGO Worlds","LEGO Island","LEGO Jurassic World"],
+ ["Je suis maire. Quand mes administrés se plaignent trop des impôts, le menu des catastrophes me permet de lâcher un monstre sur la ville.","SimCity","Theme Hospital","RollerCoaster Tycoon","Transport Tycoon"],
+ ["Je décide qui traverse la frontière avec un tampon, sans quitter ma guérite. Chaque erreur sur un passeport réduit l’argent disponible pour chauffer mon foyer.","Papers, Please","This War of Mine","Frostpunk","Beholder"],
+ ["Mon vaisseau s’est écrasé dans l’océan. Le premier engin venu me secourir a été abattu sous mes yeux par une installation extraterrestre.","Subnautica","Raft","Stranded Deep","Sea of Thieves"],
+ ["J’emprunte une boîte en carton pour échapper aux gardes de Shadow Moses. Pour une fréquence radio, je dois regarder le boîtier du jeu.","Metal Gear Solid","Splinter Cell","Hitman: Blood Money","Syphon Filter"],
+ ["En Calradia, je peux commencer comme fils de marchand et finir roi après avoir recruté des paysans et remporté des tournois.","Mount & Blade: Warband","Kingdom Come: Deliverance","Chivalry 2","For Honor"],
+ ["Une main découpe des poissons à la conserverie pendant que l’autre dirige un prince dans un royaume imaginaire.","What Remains of Edith Finch","Gone Home","Firewatch","Dear Esther"]
+ ],
  "quiz":[
  ["Quel animal possède trois cœurs ?","Le poulpe","La baleine","Le crabe","Le thon"],
  ["Combien de faces possède un dodécaèdre ?","12","10","20","8"],

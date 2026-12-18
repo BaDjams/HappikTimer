@@ -16,7 +16,7 @@ const Happy=(()=>{
     generation++;clearInterval(poll);room=null;showScreen('party');
     page('<h1>Happy <em>Games</em></h1><small>À quoi joue-t-on ?</small>'+
       btn('<b>◴</b><span>Happy Timer<small>Parcours solo et duels au chrono</small></span>','timer','tile')+
-      btn('<b>?</b><span>Happy Quiz<small>Culture générale et points</small></span>','quiz','tile gold')+
+      btn('<b>?</b><span>Happy Quiz<small>Culture générale et jeux vidéo</small></span>','quiz','tile gold')+
       btn('<b>A/B</b><span>Happy Dilemmes<small>Roues du hasard et votes secrets</small></span>','dilemma','tile pink')+
       btn('Rejoindre un salon','join')+btn('Mes packs de dilemmes','edit','link'),'');
   }
@@ -25,17 +25,28 @@ const Happy=(()=>{
   const nameField='<label>Ton pseudo<input id="nickname-party" maxlength="22" autocomplete="off"></label>';
   const val=id=>document.getElementById(id).value.trim();
   function setup(){
-    page(heading()+(quiz()?'<small>Une bonne réponse vaut un point.</small>':
+    page(heading()+(quiz()? '<label>Thème du quiz<select id="pack"><option value="all">Culture générale</option><option value="video">Trouve le jeu · roue des indices</option></select></label><small>Une bonne réponse vaut un point.</small>' :
       '<small>À deux, mesurez votre complicité. Dès trois votes, la majorité marque un point Mouton, la minorité un point Bizarre. Égalité sans point. Deux classements au bilan.</small><label>Type de dilemme<select id="pack"><option value="all">Tous les modèles</option>'+
       data.decks.concat(custom).map((d,i)=>'<option value="'+i+'">'+esc(d.title)+'</option>').join('')+'</select></label>')+
       '<label>Sur cet appareil, un prénom par ligne<textarea rows="3" id="names" placeholder="Camille&#10;Alex"></textarea></label>'+
       btn('Jouer sur cet appareil','local','main')+'<small>Ou chacun sur son téléphone</small>'+nameField+btn('Créer un salon','create'));
   }
   function nextCard(){
-    const list=quiz()?data.quiz:data.decks.concat(custom);
+    if(quiz()){
+      const video=pack==='video';
+      if(!bag.length)bag=E.shuffle(video?data.videoGames:data.quiz);
+      const card=E.quiz(bag.pop());
+      if(video){
+        card.title='De quel jeu vidéo s’agit-il ?';
+        card.values=[card.question];
+        card.question=card.title+' — '+card.question;
+      }
+      return card;
+    }
+    const list=data.decks.concat(custom);
     if(!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
     const d=bag.pop();
-    return quiz()?E.quiz(d):E.roll(d);
+    return E.roll(d);
   }
   function wheels(n,spin=false){
     return '<div class="row">'+Array.from({length:n},(_,i)=>'<div class="wheel"><div class="disc '+(spin?'spin':'')+'" style="animation-delay:'+i*.1+'s"></div></div>').join('')+'</div>';
@@ -43,9 +54,9 @@ const Happy=(()=>{
   function ready(){
     const list=data.decks.concat(custom);
     if(!quiz()&&!bag.length) bag=E.shuffle(pack==='all'?list:[list[Number(pack)]]);
-    const d=bag.at(-1), n=d?.wheels.length||0;
-    page(heading()+'<small>Manche '+(round+1)+'</small>'+(d?'<h2>'+esc(d.title)+'</h2>'+wheels(n):'')+
-      btn(n?'Lancer les roues':'Afficher la question','play','main'),quit);
+    const d=quiz()?null:bag.at(-1), video=quiz()&&pack==='video', n=video?1:d?.wheels.length||0;
+    page(heading()+'<small>Manche '+(round+1)+'</small>'+(video?'<h2>De quel jeu vidéo s’agit-il ?</h2>'+wheels(1):d?'<h2>'+esc(d.title)+'</h2>'+wheels(n):'')+
+      btn(video?'Tourner la roue':n?'Lancer les roues':'Afficher la question','play','main'),quit);
   }
   const quit=btn('Quitter la partie','leave','link');
   function vote(){
@@ -203,7 +214,7 @@ const Happy=(()=>{
     }
     if(a==='quiz'||a==='dilemma'){game=a;return setup()}
     if(a==='local'||a==='create'){
-      bag=[];round=0;summary={};pack=quiz()?'all':val('pack');
+      bag=[];round=0;summary={};pack=val('pack');
       if(a==='create')return sync('create',{game,name:val('nickname-party')});
       const names=val('names').split('\n').map(s=>s.trim().slice(0,22)).filter(Boolean);
       if(!names.length)names.push('Solo');
@@ -218,7 +229,7 @@ const Happy=(()=>{
       if(room)return sync('play',{card});
       current=card;turn=0;round++;return animate();
     }
-    if(a==='pass')return vote();
+    if(a==='pass')return quiz()&&current.values.length?animate():vote();
     if(/^v\d$/.test(a)){
       const index=+a[1];
       const ms=Math.round(performance.now()-shownAt);

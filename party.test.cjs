@@ -49,6 +49,16 @@ test('Salon à trois clients, secrets et bilan',async t=>{
   const end=await send('finish',{},a);
   assert.equal(end.summary.slow.score,2000);assert.equal(end.summary.split.ties,2);assert.equal(end.summary.agreement.round,1);
   assert.equal(end.players[0].odd,2);assert.equal(end.players[2].sheep,2);
+  const host=await send("create",{game:"quiz",name:"A"});
+  const guest=await send("join",{code:host.code,name:"B"});
+  await send("start",{},host);
+  const q=E.quiz(pack.videoGames[0]);q.values=[q.question];
+  const first=await send("play",{round:0,card:q},host);
+  const second=await send("read",{},guest);
+  assert.deepEqual(first.card,second.card);assert.equal(second.card.answer,undefined);
+  await send("vote",{round:1,index:q.answer,ms:2400},guest);
+  const result=await send("vote",{round:1,index:q.answer,ms:1200},host);
+  assert.equal(result.card.answer,q.answer);assert.equal(result.players[1].score,1);
 });
 test('Temps forts : unanimité, partage à deux ou quatre, durées et abstentions',()=>{
   const summary={};
@@ -82,4 +92,28 @@ test('Écran partagé : temps de passage exclu et bilan affiché',async()=>{
   await tap('v1');await tap('finish');
   assert.match(root.innerHTML,/3,0 s en moyenne/);
   assert.match(root.innerHTML,/50 \/ 50 %/);
+});
+test('Trouve le jeu : roue, vingt indices sans répétition, réponse et reprise',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  let click;
+  const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+  const ctx=vm.createContext({clearInterval,PartyEngine:E,showScreen(){},location:{hash:''},localStorage:{getItem:()=>null},
+    performance,matchMedia:()=>({matches:true}),fetch:async()=>({json:()=>structuredClone(pack)}),
+    document:{querySelector:()=>root,getElementById:id=>({value:id==='names'?'Alice':'video'})}});
+  vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+  const tap=action=>click({target:{closest:()=>({dataset:{do:action}})}});
+  await tap('quiz');await tap('local');
+  const seen=new Set();
+  for(let i=0;i<=20;i++){
+    assert.match(root.innerHTML,/Tourner la roue/);
+    await tap('play');
+    const q=pack.videoGames.find(([clue])=>root.innerHTML.includes(clue));
+    assert(q);if(i<20)assert(!seen.has(q));seen.add(q);
+    const options=Array.from(root.innerHTML.matchAll(/data-do="v[0-3]">([^<]+)/g),m=>m[1].replaceAll('&amp;','&'));
+    assert.equal(new Set(options).size,4);
+    await tap('v'+options.indexOf(q[1]));
+    assert(root.innerHTML.includes('Alice · '+(i+1)+' pt'));
+    await tap('next');
+  }
+  assert.equal(seen.size,20);
 });

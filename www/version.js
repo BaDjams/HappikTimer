@@ -1,9 +1,10 @@
 // Version de l'application.
 // À chaque évolution : incrémenter APP_VERSION et ajouter une entrée en tête du CHANGELOG.
 // Le workflow GitHub Actions lit APP_VERSION pour renseigner le versionName de l'APK.
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 
 const CHANGELOG = [
+  { v: "2.2.0", notes: ["Happy Quiz : retrouve le jeu vidéo derrière un indice tiré à la roue."] },
   { v: "2.1.0", notes: ["Les temps forts de chaque partie de Quiz et Dilemmes figurent au bilan."] },
   { v: "2.0.0", notes: ["Happy Games réunit Timer, Quiz et Dilemmes. Roues, packs personnalisés et salons Wi-Fi."] },
   {
