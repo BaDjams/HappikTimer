@@ -37,13 +37,18 @@ test('Salon à trois clients, secrets et bilan',async t=>{
   const b=await send('join',{code:a.code,name:'B'}),c=await send('join',{code:a.code,name:'C'});
   assert.equal((await send('start',{},a)).phase,'ready');
   const card=E.roll(pack.decks[5]);
+  card.secret='Un orchestre te suit.';
+  card.reveal={weights:[1,3],index:1};
   for(let round=1;round<=2;round++){
     assert.equal((await send('play',{round:round-1,card},a)).phase,'vote');
     const one=await send('vote',{round,index:0,ms:1000},a);
+    assert.equal(one.card.reveal,undefined);
+    assert.equal(one.card.secret,undefined);assert.equal((await send("read",{},b)).card.secret,undefined);
     assert(!one.counts&&!('vote' in one.players[0]));
     assert((await send('vote',{round,index:1},a)).error);
     await send('vote',{round,index:1,ms:2000},b);
     const last=await send('vote',{round,index:1,ms:3000},c);
+    assert.equal(last.card.secret,card.secret);
     assert.deepEqual(last.counts,[1,2]);assert(!('vote' in last.players[0]));
   }
   const end=await send('finish',{},a);
@@ -230,4 +235,86 @@ test('Famille seule et Mix & Match couvrent leurs thèmes sans doublon',()=>{
       for(const label of labels)assert(cards.filter(c=>c.topic===label).length<=2);
     }
   }
+});
+const scenarios=require('./www/packs/adventures.json');
+test('Surnoms du Timer : trois choix distincts sans doublon avec les joueurs',()=>{
+  const vm=require('node:vm'),source=require('node:fs').readFileSync('www/app.js','utf8');
+  const code=source.slice(source.indexOf('const ANIMALS'),source.indexOf('const NB_ROUTES'))+
+    source.match(/function pick\(arr\)[^]*?\n}/)[0]+source.match(/function makeNickname\(\)[^]*?\n}/)[0];
+  const generate=vm.runInNewContext(code+'\nmakeNickname');
+  const first=E.suggestions(generate);
+  const second=E.suggestions(generate,first);
+  assert.equal(new Set(first.concat(second)).size,6);
+  assert.equal(E.suggestions(()=>first[0],first).length,0);
+});
+test('Roues pondérées : le milieu du secteur arrive sous le pointeur',()=>{
+  for(const weights of [[1,2,4,1],Array(20).fill(1),[100,1]]){
+    weights.forEach((w,i)=>{
+      const {rotation,slices}=E.geometry(weights,i);
+      const pointer=1440-rotation;
+      assert(pointer>slices[i].start&&pointer<slices[i].end);
+      assert(Math.abs(slices.at(-1).end-360)<1e-8);
+    });
+  }
+});
+test('Toutes les branches sont jouables, aucun cycle ni impasse',()=>{
+  for(const p of scenarios){
+    E.validateAdventure(p);
+    if(p.kind==='fortune')continue;
+    const visited=new Set();
+    function visit(at,values){
+      visited.add(at);
+      const s=E.scene(p,{at,values});
+      assert(!/\{\d+\}/.test(s.text));
+      if(p.nodes[at].choices.length)assert(s.choices.length);
+      for(const c of s.choices){assert(c.to>at);visit(c.to,values)}
+    }
+    for(const item of p.pools[0].items)visit(0,[item,...p.pools.slice(1).map(x=>x.items[0])]);
+    assert.equal(visited.size,p.nodes.length);
+    const broken=structuredClone(p);broken.nodes[0].choices[0].to=0;
+    assert.throws(()=>E.validateAdventure(broken));
+  }
+});
+test('Fortune, histoire, pari caché et dilemme roue par roue sur écran partagé',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  let click;
+  const fields={names:'Camille',scenario:'0',pack:'0'};
+  const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+  const ctx=vm.createContext({clearInterval,PartyEngine:E,showScreen(){},location:{hash:''},localStorage:{getItem:()=>null,setItem(){}},
+    performance,matchMedia:()=>({matches:true}),fetch:async path=>({json:()=>structuredClone(path.includes('adventures')?scenarios:pack)}),
+    document:{querySelector:()=>root,getElementById:id=>({value:fields[id]||''})}});
+  vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+  const tap=action=>click({target:{closest:()=>({dataset:{do:action}})}});
+  for(const a of ['adv:fortune','adv:start','adv:spin:0','adv:spin:all','adv:go'])await tap(a);
+  assert.match(root.innerHTML,/Rejouer/);
+  fields.scenario='2';
+  for(const a of ['home','adv:story','adv:start','adv:spin:all','adv:go','adv:choice:0','adv:choice:0','adv:choice:0','adv:end'])await tap(a);
+  assert.match(root.innerHTML,/Camille · 6 pt/);
+  for(const a of ['home','bet','local','play'])await tap(a);
+  assert(!root.innerHTML.includes('Pour ceux qui ont accepté'));
+  await tap('v0');assert.match(root.innerHTML,/Pour ceux qui ont accepté/);
+  for(const a of ['home','dilemma','local','stage:menu','stage:0','play','play'])await tap(a);
+  assert.match(root.innerHTML,/Tu préfères/);
+  await tap('v1');assert.match(root.innerHTML,/Mérinos/);
+});
+test('Atelier : enregistrer, réouvrir et rejouer un pack personnel',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const db=new Map();
+  const fields={title:'Balade',label0:'Objet',items0:'A\nB',text0:'Une surprise {0}',text1:'Bravo',
+    'option0-0':'Suivant','points0-0':'5','to0-0':'1','condition0-0':'0',scenario:'4',names:'Gecko turbo'};
+  function open(){
+    let click;
+    const root={parentElement:{},addEventListener:(_,fn)=>click=fn,querySelector:()=>({})};
+    const ctx=vm.createContext({clearInterval,PartyEngine:E,showScreen(){},location:{hash:''},
+      localStorage:{getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)},matchMedia:()=>({matches:true}),
+      fetch:async()=>({json:()=>structuredClone(scenarios)}),
+      document:{querySelector:()=>root,getElementById:id=>({value:fields[id]||''})}});
+    vm.runInContext(fs.readFileSync('www/games.js','utf8'),ctx);
+    return async actions=>{
+      for(const a of actions)await click({target:{closest:()=>({dataset:{do:a}})}});
+      return root.innerHTML;
+    };
+  }
+  assert.match(await open()(['adv:studio','adv:new:story','adv:save']),/Balade/);
+  assert.match(await open()(['adv:story','adv:start','adv:spin:all','adv:go','adv:choice:0','adv:end']),/Gecko turbo · 5 pt/);
 });

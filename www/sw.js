@@ -8,7 +8,7 @@ const ASSETS = [
   "index.html",
   "style.css",
   "app.js",
-  "games.css", "games.js", "engine.js", "packs/party.json",
+  "games.css", "games.js", "engine.js", "packs/party.json", "packs/adventures.json",
   "version.js",
   "manifest.webmanifest",
   "packs/index.json",

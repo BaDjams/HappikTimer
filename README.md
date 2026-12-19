@@ -2,6 +2,16 @@
 
 L’accueil propose Happy Timer (parcours et classements existants), Happy Quiz (136 questions, deux barèmes) et Happy Dilemmes (7 modèles, jusqu’à 4 roues). Les parties peuvent être relancées sans quota. Les jeux sur un seul appareil fonctionnent depuis l’APK et la PWA après mise en cache.
 
+## Nouveautés de la version 3.0
+
+Dans chaque nouveau jeu, « Proposer trois surnoms » utilise le générateur animal et adjectif de Happy Timer. Toucher une proposition ajoute un joueur sur l’appareil ou remplit le pseudo du salon. La saisie libre reste disponible. Les classements des parcours ne changent pas.
+
+**Happy Paris** se joue sur un appareil ou dans un salon Wi-Fi. Le premier choix engage le joueur. Après les votes, la roue dévoile la contrepartie commune. Le serveur filtre le résultat avant le dépouillement, mais l’appareil hôte prépare le tirage. Jouer entre amis de confiance. Ajouter au moins deux conséquences dans l’éditeur de dilemmes pour créer un pari. Aucun argent réel.
+
+**Happy Fortune et Happy Stories** se jouent sur un appareil, seul ou à tour de rôle. Les roues numérotées peuvent être lancées ensemble ou séparément. Consulter « Secteurs » pour lire leur légende. Les scénarios fournis dans www/packs/adventures.json se dupliquent dans l’atelier. Les parties et profils de joueurs ne sont pas sauvegardés. Les compteurs de cet appareil, le nom du mouton et les créations sont conservés dans le navigateur.
+
+**Atelier des aventures**. Créer une fortune avec 1 à 4 roues de 2 à 12 valeurs. Pour une histoire, insérer les valeurs dans les scènes avec {0} à {3}. Ajouter les scènes avant les choix. Chaque choix mène à une scène ultérieure et peut rapporter ou retirer des points. La première roue peut débloquer un choix conditionnel. Conserver une issue sans condition. Une scène sans choix termine le récit. L’aperçu utilise la première valeur de chaque roue. Export et import par copie du texte JSON, indépendamment des packs de dilemmes.
+
 ### Choisir une série de quiz
 
 Choisir un thème ou Mix & Match, puis 10 questions ou Partie libre. Mix & Match répartit les tirages entre tous les thèmes disponibles puis mélange leur ordre. Une série Mix & Match de dix couvre les sept thèmes, culture générale comprise. Les séries de dix sont sans doublon et se terminent automatiquement avec la correction de la dernière question. En partie libre, le paquet est remélangé une fois épuisé. Pour déclarer un thème, ajouter sa liste dans party.json et sa description à themes dans engine.js. Le champ prompt active la roue des indices.
