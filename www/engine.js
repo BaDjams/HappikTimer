@@ -24,13 +24,66 @@ const PartyEngine = (() => {
         pool.some(x=>!ok(x?.text)||!Number.isInteger(x.weight)||x.weight<1||x.weight>100)||
         new Set(pool.map(x=>x.text)).size!==pool.length) throw Error('Chaque roue doit être utilisée et contenir 2 à 100 valeurs distinctes, poids de 1 à 100.');
     });
+    if(d.secret&&(!Array.isArray(d.secret)||d.secret.length<2||d.secret.length>100||
+      d.secret.some(x=>!ok(x?.text)||!Number.isInteger(x.weight)||x.weight<1||x.weight>100)))throw Error('Ajoute au moins deux conséquences valides.');
     return d;
+  }
+  function suggestions(generate,used=[]){
+    const blocked=new Set(used.map(s=>s.trim().toLowerCase()));
+    const result=[];
+    for(let i=0;i<200 && result.length<3;i++){
+      const name=generate();
+      if(!blocked.has(name.toLowerCase())){
+        blocked.add(name.toLowerCase());
+        result.push(name);
+      }
+    }
+    return result;
+  }
+  function geometry(weights,selected){
+    const total=weights.reduce((a,b)=>a+b,0);
+    let angle=0;
+    const slices=weights.map(w=>{
+      const start=angle;
+      angle+=360*w/total;
+      return {start,end:angle,mid:(angle+start)/2};
+    });
+    return {slices,rotation:1440-slices[selected].mid};
+  }
+  function validateAdventure(pack){
+    const text=s=>typeof s==='string'&&s.trim()&&s.length<=350;
+    const list=(a,min,max)=>Array.isArray(a)&&a.length>=min&&a.length<=max;
+    if(!text(pack?.title)||!list(pack.pools,1,4)||pack.pools.some(p=>!text(p.label)||!list(p.items,2,12)||
+      !p.items.every(text)||new Set(p.items).size!==p.items.length))throw Error('Chaque roue doit avoir un titre et 2 à 12 valeurs distinctes.');
+    if(pack.kind==='fortune')return pack;
+    if(pack.kind!=='story'||!list(pack.nodes,2,40))throw Error('Histoire invalide.');
+    const seen=new Set([0]);
+    pack.nodes.forEach((node,i)=>{
+      if(!seen.has(i)||!text(node?.text)||!list(node.choices,i?0:1,4))throw Error('Scène '+(i+1)+' vide ou inaccessible.');
+      if([...node.text.matchAll(/\{(\d+)\}/g)].some(m=>!pack.pools[+m[1]]))throw Error('Roue inconnue.');
+      for(const c of node.choices){
+        if(!text(c?.label)||!Number.isInteger(c.to)||c.to<=i||!pack.nodes[c.to]||
+          !Number.isInteger(c.points)||Math.abs(c.points)>100||
+          (c.when!==undefined&&(!Number.isInteger(c.when)||!pack.pools[0].items[c.when])))throw Error('Vérifie les choix et destinations de la scène '+(i+1));
+        seen.add(c.to);
+      }
+      if(node.choices.length&&!node.choices.some(c=>c.when===undefined))throw Error('Garde un choix sans condition par scène.');
+    });
+    return pack;
+  }
+  function scene(pack,state){
+    const node=pack.nodes[state.at];
+    return {text:node.text.replace(/\{(\d+)\}/g,(_,i)=>state.values[+i]),
+      choices:node.choices.filter(c=>c.when===undefined||pack.pools[0].items[c.when]===state.values[0])};
   }
   function roll(d) {
     const values=[];
     d.wheels.forEach((pool,i)=>values.push(draw(pool,values[d.wheels.findIndex(p=>JSON.stringify(p)===JSON.stringify(pool))])));
     const fill=s=>s.replace(/\{(\d+)\}/g,(_,i)=>values[i]);
-    return {title:d.title,question:fill(d.question),options:d.options.map(fill),values};
+    const secret=d.secret&&draw(d.secret);
+    return {title:d.title,question:fill(d.question),options:d.options.map(fill),values,
+      spins:d.wheels.map((pool,i)=>({weights:pool.map(x=>x.weight),index:pool.findIndex(x=>x.text===values[i])})),
+      ...(secret?{secret,reveal:{weights:d.secret.map(x=>x.weight),index:d.secret.findIndex(x=>x.text===secret)}}:{})};
   }
   function quiz([question,answer,...others]){
     const options=shuffle([answer,...others]);
@@ -101,6 +154,7 @@ const PartyEngine = (() => {
         if(theme.prompt){
           card.title=theme.prompt;
           card.values=[card.question];
+          card.spins=[{weights:data[theme.source].map(()=>1),index:data[theme.source].indexOf(row)}];
           card.question=theme.prompt+' — '+card.question;
         }
         cards.push(card);
@@ -116,6 +170,6 @@ const PartyEngine = (() => {
     if(!duration)return 1;
     return Number.isSafeInteger(ms)&&ms>=0?Math.max(0,duration-ms):0;
   }
-  return {points,durations,shuffle,roll,quiz,validate,award,review,themes,series};
+  return {geometry,suggestions,validateAdventure,scene,draw,points,durations,shuffle,roll,quiz,validate,award,review,themes,series};
 })();
 if(typeof module!=='undefined') module.exports=PartyEngine;

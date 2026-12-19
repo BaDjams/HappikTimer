@@ -1,0 +1,33 @@
+[
+ {"kind":"fortune","title":"Ta seconde vie","pools":[
+ {"label":"Métier","items":["Ambassadeur des pigeons","Détective pour poissons rouges","Dompteur de fantômes","Sosie officiel du maire","Gardien de phare","Éleveur de dragons"]},
+ {"label":"Résidence","items":["Une île minuscule","Une base lunaire","Le château de Versailles","Un ancien moulin normand","Un sous-marin jaune","Le dernier étage d’un donjon"]},
+ {"label":"Talent","items":["Tu prédis les retards de train","Tu comprends le langage des meubles","Tu changes l’eau en cidre","Tu sais rembobiner cinq secondes","Tu sais voler à reculons"]},
+ {"label":"Malédiction","items":["Tu miaules quand tu mens","Tes chaussures chantent","Tu téléportes tes chaussettes","Ton ombre fait la grève","Ta voix change à chaque éternuement"]}]},
+ {"kind":"fortune","title":"Ton équipage de pirates","pools":[
+ {"label":"Navire","items":["Le Flan flottant","La Sardine noire","Le Canot royal","Le Naufrage assuré"]},
+ {"label":"Second","items":["Un perroquet comptable","Un poulpe gaucher","Un amiral à la retraite","Un mousse de 92 ans"]},
+ {"label":"Butin","items":["Un trésor en chocolat","La recette du soleil","Trois tonnes de confettis","Le dernier rouleau de papier toilette"]}]},
+ {"kind":"story","title":"La dernière navette","pools":[
+ {"label":"Équipement","items":["un badge magnétique","une trompette","un vélo pliant","une boîte de pâtée"]},
+ {"label":"Allié","items":["un chat astronaute","un robot anxieux","un contrôleur à la retraite","un lama diplomate"]},
+ {"label":"Départ","items":["la cantine","le laboratoire","la serre","la laverie"]},
+ {"label":"Handicap","items":["tu as le hoquet","tes semelles collent","tu parles en rimes","tu vois double"]}],
+ "nodes":[
+ {"text":"Alerte à bord ! Depuis {2}, tu dois rejoindre la dernière navette avec {1}. Tu as {0} et {3}.","choices":[{"label":"Prendre le tunnel de service","to":1,"points":1},{"label":"Suivre les panneaux officiels","to":2,"points":0},{"label":"Déverrouiller le sas privé","when":0,"to":3,"points":3}]},
+ {"text":"Dans le tunnel, {1} entend un appel à l’aide. La navette chauffe déjà ses moteurs.","choices":[{"label":"Secourir les retardataires","to":3,"points":3},{"label":"Foncer seul","to":4,"points":-1},{"label":"Sonner le rassemblement","when":1,"to":5,"points":5}]},
+ {"text":"Le guichet exige un ticket imprimé. Tu n’as que {0}.","choices":[{"label":"Échanger ton équipement","to":4,"points":1},{"label":"Organiser une mutinerie administrative","to":3,"points":2},{"label":"Pédaler jusqu’au hangar","when":2,"to":5,"points":4}]},
+ {"text":"Le pilote a le mal de l’espace. Quelqu’un doit prendre les commandes.","choices":[{"label":"Confier le manche à ton allié","to":5,"points":2},{"label":"Lire le manuel de 900 pages","to":6,"points":0}]},
+ {"text":"Tu décolles en solitaire. La soute est pleine de chaussettes. Il te reste huit ans de trajet pour les trier.","choices":[]},
+ {"text":"Atterrissage réussi ! Grâce à {1}, on donne ton nom à une constellation. Elle ressemble étrangement à une courgette.","choices":[]},
+ {"text":"Tu rates le départ. Bonne nouvelle, c’était un exercice. On te nomme responsable des consignes de sécurité.","choices":[]}]},
+ {"kind":"story","title":"Le fantôme du moulin","pools":[
+ {"label":"Objet trouvé","items":["une clef rouillée","une cloche","un pot de confiture"]},
+ {"label":"Complice","items":["un brocanteur somnambule","une détective en vacances","un canard très sûr de lui"]}],
+ "nodes":[
+ {"text":"La roue du moulin tourne à l’envers. Tu trouves {0} et {1} au bord de la rivière.","choices":[{"label":"Entrer dans le moulin","to":1,"points":1},{"label":"Interroger le voisin","to":2,"points":2},{"label":"Ouvrir le coffre du meunier","when":0,"to":4,"points":4}]},
+ {"text":"Une voix réclame son petit déjeuner depuis 1897.","choices":[{"label":"Proposer une tartine","to":3,"points":1},{"label":"Servir la confiture","when":2,"to":4,"points":5}]},
+ {"text":"Le voisin te confie que le fantôme a peur du bruit.","choices":[{"label":"Raconter une histoire à voix basse","to":4,"points":2},{"label":"Faire claquer la porte","to":3,"points":-1}]},
+ {"text":"Le fantôme déménage dans ta voiture. Désormais, le GPS te tutoie.","choices":[]},
+ {"text":"Tu libères le meunier. En récompense, il te lègue sa recette de crêpes et trois siècles de factures.","choices":[]}]}
+]

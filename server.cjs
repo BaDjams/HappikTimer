@@ -5,12 +5,12 @@ const {award,review,points,durations}=require('./www/engine.js');
 const rooms=new Map();
 const fail=message=>{throw Error(message)};
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function act({action,code,token,name,card,index,round,game,ms,limit,duration}){
+function act({action,code,token,name,card,index,round,game,ms,limit,duration,bet}){
   name=typeof name==='string'?name.trim().slice(0,22):'';
   if(action==='create'){
     if(!name||!['quiz','dilemma'].includes(game)||rooms.size>=200) fail('Création impossible');
     do {code=Array.from({length:6},()=>alphabet[randomInt(alphabet.length)]).join('')} while(rooms.has(code));
-    rooms.set(code,{game,duration:game==="quiz"&&durations.includes(duration)?duration:0,limit:game==="quiz"&&limit===10?10:0,players:[],summary:{},round:0,phase:'lobby'});
+    rooms.set(code,{game,bet:game==="dilemma"&&bet===true,duration:game==="quiz"&&durations.includes(duration)?duration:0,limit:game==="quiz"&&limit===10?10:0,players:[],summary:{},round:0,phase:'lobby'});
     action='join';
   }
   const r=rooms.get(code);
@@ -34,6 +34,14 @@ function act({action,code,token,name,card,index,round,game,ms,limit,duration}){
       !Array.isArray(card.values)||card.values.length>4||
       ![card.title,card.question,...card.options,...card.values].every(x=>typeof x==='string'&&x.length<=4000)||
       (r.game==='quiz'&&(!Number.isInteger(card.answer)||card.answer<0||card.answer>3))) fail('Carte invalide');
+    if(card.spins&&(!Array.isArray(card.spins)||card.spins.length!==card.values.length||
+      card.spins.some(s=>!Array.isArray(s?.weights)||s.weights.length<2||s.weights.length>100||
+      s.weights.some(w=>!Number.isInteger(w)||w<1||w>100)||!Number.isInteger(s.index)||!s.weights[s.index])))fail('Roue invalide');
+    if(card.reveal&&(!Array.isArray(card.reveal.weights)||card.reveal.weights.length<2||card.reveal.weights.length>100||
+      card.reveal.weights.some(w=>!Number.isInteger(w)||w<1||w>100)||!Number.isInteger(card.reveal.index)||
+      !card.reveal.weights[card.reveal.index]))fail('Roue mystère invalide');
+    if(card.secret!==undefined&&typeof card.secret!=='string')fail('Conséquence invalide');
+    if(card.topic!==undefined&&typeof card.topic!=='string')fail('Thème invalide');
     r.card=card;r.phase='vote';r.round++;
     r.players.forEach(p=>delete p.vote);
   }
@@ -62,8 +70,8 @@ function act({action,code,token,name,card,index,round,game,ms,limit,duration}){
   }
   r.time=Date.now();
   const result=r.phase==='result'||r.phase==='finished';
-  return {code,token,host,duration:r.duration,limit:r.limit,summary:r.phase==='finished'?r.summary:undefined,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
-    card:r.card&&{...r.card,answer:result?r.card.answer:undefined},
+  return {code,token,host,bet:r.bet,duration:r.duration,limit:r.limit,summary:r.phase==='finished'?r.summary:undefined,game:r.game,round:r.round,phase:r.phase,counts:result?r.counts:undefined,voted:me.vote!=null,
+    card:r.card&&{...r.card,reveal:result?r.card.reveal:undefined,secret:result?r.card.secret:undefined,answer:result?r.card.answer:undefined},
     players:r.players.map(p=>({name:p.name,score:p.score,gain:result?p.gain:undefined,voted:p.vote!=null,vote:result&&r.game==='quiz'?p.vote:undefined,
       ...(r.phase==='finished'?{sheep:p.sheep,odd:p.odd,played:p.played,agree:p.agree}:{})}))};
 }
